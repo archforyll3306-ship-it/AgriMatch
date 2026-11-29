@@ -10,10 +10,6 @@ public final class DBConnection {
     private static final String USER = "root";
     private static final String PASS = "";
 
-    static Connection getConnection() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
     private DBConnection() {}
 
     public static Connection get() throws SQLException {

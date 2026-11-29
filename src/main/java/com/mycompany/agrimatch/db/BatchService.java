@@ -8,6 +8,7 @@ public class BatchService {
     /** Adds a harvested batch and lists it right away. Returns the new batch_id. */
     public static int addBatch(int farmerId, int cropId, double quantity,
                                double pricePerKg, LocalDate harvestDate) throws SQLException {
+        Access.requireFarmer(farmerId);
         if (quantity <= 0)    throw new IllegalStateException("Quantity must be more than 0.");
         if (pricePerKg < 0)   throw new IllegalStateException("Price cannot be negative.");
         if (harvestDate == null) throw new IllegalStateException("Harvest date is required.");

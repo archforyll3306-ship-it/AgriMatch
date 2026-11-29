@@ -13,6 +13,7 @@ public final class StockService {
 
     /** Cancels a PENDING or CONFIRMED reservation and frees the kg back to the batch and request. */
     public static void cancel(int reservationId) throws SQLException {
+        Access.requireStaff();
         try (Connection c = DBConnection.get()) {
             c.setAutoCommit(false);
             try {
@@ -33,6 +34,7 @@ public final class StockService {
 
     /** Marks every expired LISTED/RESERVED batch as SPOILED. Returns how many were marked. */
     public static int markSpoiled() throws SQLException {
+        Access.requireStaff();
         try (Connection c = DBConnection.get()) {
             c.setAutoCommit(false);
             try {

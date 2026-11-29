@@ -11,6 +11,7 @@ public final class SaleService {
 
     /** PENDING -> CONFIRMED. */
     public static void confirm(int reservationId) throws SQLException {
+        Access.requireStaff();
         try (Connection c = DBConnection.get();
              PreparedStatement ps = c.prepareStatement(
                      "UPDATE reservations SET status='CONFIRMED' WHERE reservation_id=? AND status='PENDING'")) {
@@ -22,6 +23,7 @@ public final class SaleService {
 
     /** CONFIRMED -> COMPLETED and writes the transaction. Returns the new transaction_id. */
     public static int complete(int reservationId, double finalPricePerKg) throws SQLException {
+        Access.requireStaff();
         if (finalPricePerKg < 0) throw new IllegalStateException("Price cannot be negative.");
 
         try (Connection c = DBConnection.get()) {

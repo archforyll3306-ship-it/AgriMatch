@@ -8,6 +8,7 @@ public class RequestService {
     /** Adds an OPEN buyer request. maxPricePerKg may be null (no price limit). Returns request_id. */
     public static int addRequest(int buyerId, int cropId, double quantity,
                                  Double maxPricePerKg) throws SQLException {
+        Access.requireBuyer(buyerId);
         if (quantity <= 0)
             throw new IllegalStateException("Quantity must be more than 0.");
         if (maxPricePerKg != null && maxPricePerKg < 0)
@@ -41,11 +42,12 @@ public class RequestService {
             try {
                 String status;
                 try (PreparedStatement ps = c.prepareStatement(
-                        "SELECT status FROM buyer_requests WHERE request_id = ? FOR UPDATE")) {
+                        "SELECT status, buyer_id FROM buyer_requests WHERE request_id = ? FOR UPDATE")) {
                     ps.setInt(1, requestId);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) throw new IllegalStateException("Request not found.");
                         status = rs.getString(1);
+                        Access.requireBuyer(rs.getInt(2));
                     }
                 }
                 if (status.equals("CANCELLED")) throw new IllegalStateException("Request is already cancelled.");

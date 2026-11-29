@@ -35,13 +35,14 @@ public final class ReservationService {
                 // 2. lock the request row
                 double reqQty; int reqCrop; String reqStatus;
                 try (PreparedStatement ps = c.prepareStatement(
-                        "SELECT requested_quantity, crop_id, status FROM buyer_requests WHERE request_id=? FOR UPDATE")) {
+                        "SELECT requested_quantity, crop_id, status, buyer_id FROM buyer_requests WHERE request_id=? FOR UPDATE")) {
                     ps.setInt(1, requestId);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) throw new IllegalStateException("Request #" + requestId + " does not exist.");
                         reqQty = rs.getDouble("requested_quantity");
                         reqCrop = rs.getInt("crop_id");
                         reqStatus = rs.getString("status");
+                        Access.requireBuyer(rs.getInt("buyer_id"));
                     }
                 }
                 if (!reqStatus.equals("OPEN") && !reqStatus.equals("PARTIALLY_FULFILLED"))
