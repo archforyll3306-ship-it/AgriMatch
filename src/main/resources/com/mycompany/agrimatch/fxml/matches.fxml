@@ -28,6 +28,8 @@
                </children>
             </VBox>
             <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="planButton" mnemonicParsing="false" onAction="#onPlan" styleClass="btn-secondary" text="Plan all requests" />
+            <Button fx:id="applyButton" disable="true" mnemonicParsing="false" onAction="#onApply" styleClass="btn-primary" text="Apply plan" />
             <Button mnemonicParsing="false" onAction="#onRefresh" styleClass="btn-secondary" text="Refresh" />
          </children>
       </HBox>
@@ -39,6 +41,28 @@
             <Label styleClass="field-label" text="Buyer request" />
             <ComboBox fx:id="requestBox" maxWidth="Infinity" promptText="Choose an open request" />
             <Label fx:id="requestInfo" maxWidth="Infinity" styleClass="info-banner" text="" wrapText="true" />
+         </children>
+      </VBox>
+            <VBox fx:id="planCard" maxHeight="Infinity" spacing="12.0" styleClass="card" VBox.vgrow="ALWAYS">
+         <padding>
+            <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
+         </padding>
+         <children>
+            <Label styleClass="section-title" text="Proposed plan (nothing is reserved until you click Apply plan)" />
+            <TableView fx:id="planTable" maxHeight="Infinity" VBox.vgrow="ALWAYS">
+               <columns>
+                  <TableColumn fx:id="planReqCol" prefWidth="150.0" text="Request" />
+                  <TableColumn fx:id="planCropCol" prefWidth="80.0" text="Crop" />
+                  <TableColumn fx:id="planFarmerCol" prefWidth="150.0" text="Farmer" />
+                  <TableColumn fx:id="planBatchCol" prefWidth="65.0" text="Batch" />
+                  <TableColumn fx:id="planQtyCol" prefWidth="80.0" text="Qty" />
+                  <TableColumn fx:id="planPriceCol" prefWidth="80.0" text="Price/kg" />
+                  <TableColumn fx:id="planScoreCol" prefWidth="70.0" text="Score" />
+               </columns>
+               <columnResizePolicy>
+                  <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+               </columnResizePolicy>
+            </TableView>
          </children>
       </VBox>
       <VBox maxHeight="Infinity" spacing="12.0" styleClass="card" VBox.vgrow="ALWAYS">

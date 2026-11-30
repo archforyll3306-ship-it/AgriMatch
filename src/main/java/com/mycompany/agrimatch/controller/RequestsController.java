@@ -11,6 +11,8 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.util.StringConverter;
+import com.mycompany.agrimatch.db.AuthService;
+import java.util.List;
 
 public class RequestsController {
 
@@ -50,7 +52,15 @@ public class RequestsController {
 
     private void loadData() {
         try {
-            buyerBox.setItems(FXCollections.observableArrayList(Repository.buyers()));
+            List<Buyer> buyers = Repository.buyers();
+            AuthService.User u = AuthService.current();
+            boolean isBuyer = u != null && u.isBuyer();
+            if (isBuyer) buyers = buyers.stream().filter(b -> b.id() == u.buyerId()).toList();
+            buyerBox.setItems(FXCollections.observableArrayList(buyers));
+            if (isBuyer) {                                    // a buyer can only request for themselves
+                buyerBox.getSelectionModel().selectFirst();
+                buyerBox.setDisable(true);
+            }
             cropBox.setItems(FXCollections.observableArrayList(Repository.crops()));
             dataTable.setItems(FXCollections.observableArrayList(Repository.requestRows()));
         } catch (SQLException e) {
@@ -62,7 +72,7 @@ public class RequestsController {
 
     @FXML
     private void onClear() {
-        buyerBox.getSelectionModel().clearSelection();
+        if (!buyerBox.isDisabled()) buyerBox.getSelectionModel().clearSelection();
         cropBox.getSelectionModel().clearSelection();
         qtyField.clear();
         maxPriceField.clear();

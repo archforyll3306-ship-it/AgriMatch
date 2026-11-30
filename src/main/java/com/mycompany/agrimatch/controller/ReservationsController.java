@@ -9,11 +9,12 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import com.mycompany.agrimatch.db.AuthService;
 
 public class ReservationsController {
 
     @FXML private Label statusLabel;
-    @FXML private Button confirmButton, completeButton, cancelButton;
+    @FXML private Button confirmButton, completeButton, cancelButton, spoilButton;
     @FXML private TableView<ReservationRow> dataTable;
     @FXML private TableColumn<ReservationRow, String> idCol, buyerCol, farmerCol, cropCol, qtyCol, priceCol, distCol, statusCol;
 
@@ -32,6 +33,13 @@ public class ReservationsController {
         // buttons only enabled when the selected reservation is in a state they apply to
         dataTable.getSelectionModel().selectedItemProperty().addListener((o, a, r) -> updateButtons(r));
         updateButtons(null);
+        // only the coordinator confirms, completes, cancels or marks spoilage
+        AuthService.User u = AuthService.current();
+        boolean staff = u == null || u.isStaff();
+        for (Button b : new Button[]{confirmButton, completeButton, cancelButton, spoilButton}) {
+            b.setVisible(staff);
+            b.setManaged(staff);
+        }
         statusLabel.visibleProperty().bind(statusLabel.textProperty().isNotEmpty());
         statusLabel.managedProperty().bind(statusLabel.visibleProperty());
         loadData();

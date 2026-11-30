@@ -1,5 +1,7 @@
 package com.mycompany.agrimatch.controller;
 
+import com.mycompany.agrimatch.AgriMatch;
+import com.mycompany.agrimatch.db.AuthService;
 import java.util.List;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -13,32 +15,73 @@ public class MainController {
     private static final String ACTIVE = "nav-active";
 
     @FXML private StackPane content;
+    @FXML private Label userLabel;
     @FXML private Button navDashboard;
     @FXML private Button navFarmers;
     @FXML private Button navBuyers;
-    @FXML private Button navMatches;
     @FXML private Button navBatches;
     @FXML private Button navRequests;
+    @FXML private Button navMatches;
     @FXML private Button navReservations;
+    @FXML private Button navReports;
+
+    private List<Button> allButtons;
 
     @FXML
     public void initialize() {
-        show("dashboard", navDashboard);   // first screen shown when the app opens
+        allButtons = List.of(navDashboard, navFarmers, navBuyers, navBatches,
+                navRequests, navMatches, navReservations, navReports);
+
+        AuthService.User u = AuthService.current();
+        boolean staff  = u == null || u.isStaff();     // nobody logged in = treated as staff (dev only)
+        boolean farmer = u != null && u.isFarmer();
+        boolean buyer  = u != null && u.isBuyer();
+
+        // hide what the role does not need (the database layer enforces the real rules)
+        setShown(navDashboard, staff);
+        setShown(navFarmers, staff);
+        setShown(navBuyers, staff);
+        setShown(navBatches, staff || farmer);
+        setShown(navRequests, staff || buyer);
+        setShown(navMatches, staff || buyer);
+        setShown(navReservations, true);
+        setShown(navReports, true);
+
+        userLabel.setText(u == null ? "" : "Signed in as " + u.username() + " (" + u.role() + ")");
+
+        // first screen: Dashboard for staff, Batches for a farmer, Requests for a buyer
+        if (staff)       show("dashboard", navDashboard);
+        else if (farmer) show("batches", navBatches);
+        else             show("requests", navRequests);
     }
 
-    @FXML private void showDashboard() { show("dashboard", navDashboard); }
-    @FXML private void showFarmers()   { show("farmers", navFarmers); }
-    @FXML private void showBuyers()    { show("buyers", navBuyers); }
-    @FXML private void showBatches()   { show("batches", navBatches); }
-    @FXML private void showRequests()  { show("requests", navRequests); }
-    @FXML private void showMatches()   { show("matches", navMatches); }
+    private static void setShown(Button b, boolean shown) {
+        b.setVisible(shown);
+        b.setManaged(shown);
+    }
+
+    @FXML private void showDashboard()    { show("dashboard", navDashboard); }
+    @FXML private void showFarmers()      { show("farmers", navFarmers); }
+    @FXML private void showBuyers()       { show("buyers", navBuyers); }
+    @FXML private void showBatches()      { show("batches", navBatches); }
+    @FXML private void showRequests()     { show("requests", navRequests); }
+    @FXML private void showMatches()      { show("matches", navMatches); }
     @FXML private void showReservations() { show("reservations", navReservations); }
+    @FXML private void showReports()      { show("reports", navReports); }
+
+    @FXML
+    private void onLogout() {
+        AuthService.logout();
+        try {
+            AgriMatch.showScreen("login");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     /** Loads /fxml/<name>.fxml into the center area and highlights its menu button. */
     private void show(String name, Button active) {
-        for (Button b : List.of(navDashboard, navFarmers, navBuyers, navBatches, navRequests, navMatches, navReservations)) {
-            b.getStyleClass().remove(ACTIVE);
-        }
+        for (Button b : allButtons) b.getStyleClass().remove(ACTIVE);
         active.getStyleClass().add(ACTIVE);
         try {
             Node view = FXMLLoader.load(getClass().getResource(

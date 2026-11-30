@@ -12,6 +12,8 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.util.StringConverter;
+import com.mycompany.agrimatch.db.AuthService;
+import java.util.List;
 
 public class BatchesController {
 
@@ -50,7 +52,15 @@ public class BatchesController {
 
     private void loadData() {
         try {
-            farmerBox.setItems(FXCollections.observableArrayList(Repository.farmers()));
+            List<Farmer> farmers = Repository.farmers();
+            AuthService.User u = AuthService.current();
+            boolean isFarmer = u != null && u.isFarmer();
+            if (isFarmer) farmers = farmers.stream().filter(f -> f.id() == u.farmerId()).toList();
+            farmerBox.setItems(FXCollections.observableArrayList(farmers));
+            if (isFarmer) {                                   // a farmer can only list their own batches
+                farmerBox.getSelectionModel().selectFirst();
+                farmerBox.setDisable(true);
+            }
             cropBox.setItems(FXCollections.observableArrayList(Repository.crops()));
             dataTable.setItems(FXCollections.observableArrayList(Repository.batchRows()));
         } catch (SQLException e) {
@@ -62,7 +72,7 @@ public class BatchesController {
 
     @FXML
     private void onClear() {
-        farmerBox.getSelectionModel().clearSelection();
+        if (!farmerBox.isDisabled()) farmerBox.getSelectionModel().clearSelection();
         cropBox.getSelectionModel().clearSelection();
         qtyField.clear();
         priceField.clear();

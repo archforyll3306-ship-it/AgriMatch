@@ -10,8 +10,6 @@ public final class DBConnection {
     private static final String USER = "root";
     private static final String PASS = "";
 
-    private DBConnection() {}
-
     public static Connection get() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASS);
     }

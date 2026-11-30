@@ -25,7 +25,7 @@
             <Button fx:id="confirmButton" disable="true" mnemonicParsing="false" onAction="#onConfirm" styleClass="btn-secondary" text="Confirm" />
             <Button fx:id="completeButton" disable="true" mnemonicParsing="false" onAction="#onComplete" styleClass="btn-primary" text="Complete sale" />
             <Button fx:id="cancelButton" disable="true" mnemonicParsing="false" onAction="#onCancel" styleClass="btn-secondary" text="Cancel" />
-            <Button mnemonicParsing="false" onAction="#onMarkSpoiled" styleClass="btn-secondary" text="Mark expired as spoiled" />
+            <Button fx:id="spoilButton" mnemonicParsing="false" onAction="#onMarkSpoiled" styleClass="btn-secondary" text="Mark expired as spoiled" />
             <Button mnemonicParsing="false" onAction="#onRefresh" styleClass="btn-secondary" text="Refresh" />
          </children>
       </HBox>

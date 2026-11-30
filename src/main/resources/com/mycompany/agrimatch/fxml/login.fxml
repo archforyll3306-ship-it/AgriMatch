@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox alignment="CENTER" prefHeight="650.0" prefWidth="1000.0" styleClass="page" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.agrimatch.controller.LoginController">
+   <stylesheets>
+      <URL value="@../css/styles.css" />
+   </stylesheets>
+   <children>
+      <VBox maxWidth="380.0" spacing="14.0" styleClass="card">
+         <padding>
+            <Insets bottom="26.0" left="28.0" right="28.0" top="26.0" />
+         </padding>
+         <children>
+            <Label styleClass="page-title" text="AgriMatch" />
+            <Label styleClass="page-subtitle" text="Sign in to continue" />
+            <VBox spacing="4.0">
+               <children>
+                  <Label styleClass="field-label" text="Username" />
+                  <TextField fx:id="usernameField" maxWidth="Infinity" promptText="e.g. admin" />
+               </children>
+            </VBox>
+            <VBox spacing="4.0">
+               <children>
+                  <Label styleClass="field-label" text="Password" />
+                    <StackPane>
+                     <children>
+                        <PasswordField fx:id="passwordField" maxWidth="Infinity" onAction="#onLogin" promptText="Password" />
+                        <TextField fx:id="passwordText" maxWidth="Infinity" onAction="#onLogin" promptText="Password" visible="false" />
+                     </children>
+                  </StackPane>
+                  <CheckBox fx:id="showPassword" mnemonicParsing="false" onAction="#onTogglePassword" text="Show password" />
+               </children>
+            </VBox>
+            <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#onLogin" styleClass="btn-primary" text="Log in" />
+            <Label fx:id="statusLabel" maxWidth="Infinity" styleClass="status-label" text="" wrapText="true" />
+         </children>
+      </VBox>
+   </children>
+</VBox>

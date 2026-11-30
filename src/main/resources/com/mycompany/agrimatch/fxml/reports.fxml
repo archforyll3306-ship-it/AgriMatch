@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox maxHeight="Infinity" maxWidth="Infinity" prefHeight="650.0" prefWidth="780.0" spacing="14.0" styleClass="page" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.agrimatch.controller.ReportsController">
+   <stylesheets>
+      <URL value="@../css/styles.css" />
+   </stylesheets>
+   <padding>
+      <Insets bottom="24.0" left="28.0" right="28.0" top="24.0" />
+   </padding>
+   <children>
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
+         <children>
+            <VBox spacing="2.0">
+               <children>
+                  <Label styleClass="page-title" text="Reports" />
+                  <Label styleClass="page-subtitle" text="Sales, spoilage losses and how well requests were served" />
+               </children>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button mnemonicParsing="false" onAction="#onRefresh" styleClass="btn-secondary" text="Refresh" />
+         </children>
+      </HBox>
+      <HBox spacing="16.0">
+         <children>
+            <VBox maxWidth="Infinity" spacing="4.0" styleClass="card, kpi-card, kpi-green" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="kpi-caption" text="Sales" />
+                  <Label fx:id="salesCount" styleClass="kpi-value" text="-" />
+               </children>
+            </VBox>
+            <VBox maxWidth="Infinity" spacing="4.0" styleClass="card, kpi-card, kpi-green" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="kpi-caption" text="Kg sold" />
+                  <Label fx:id="kgSold" styleClass="kpi-value" text="-" />
+               </children>
+            </VBox>
+            <VBox maxWidth="Infinity" spacing="4.0" styleClass="card, kpi-card, kpi-blue" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="kpi-caption" text="Revenue" />
+                  <Label fx:id="revenue" styleClass="kpi-value" text="-" />
+               </children>
+            </VBox>
+            <VBox maxWidth="Infinity" spacing="4.0" styleClass="card, kpi-card, kpi-blue" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="kpi-caption" text="Fulfillment" />
+                  <Label fx:id="fulfillment" styleClass="kpi-value" text="-" />
+               </children>
+            </VBox>
+         </children>
+      </HBox>
+      <HBox spacing="16.0">
+         <children>
+            <VBox maxWidth="Infinity" spacing="4.0" styleClass="card, kpi-card, kpi-red" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="kpi-caption" text="Spoiled batches" />
+                  <Label fx:id="spoiledCount" styleClass="kpi-value" text="-" />
+               </children>
+            </VBox>
+            <VBox maxWidth="Infinity" spacing="4.0" styleClass="card, kpi-card, kpi-red" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="kpi-caption" text="Kg lost" />
+                  <Label fx:id="kgLost" styleClass="kpi-value" text="-" />
+               </children>
+            </VBox>
+            <VBox maxWidth="Infinity" spacing="4.0" styleClass="card, kpi-card, kpi-amber" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="kpi-caption" text="Value lost" />
+                  <Label fx:id="valueLost" styleClass="kpi-value" text="-" />
+               </children>
+            </VBox>
+            <VBox maxWidth="Infinity" spacing="4.0" styleClass="card, kpi-card, kpi-amber" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="kpi-caption" text="Avg distance" />
+                  <Label fx:id="avgDistance" styleClass="kpi-value" text="-" />
+               </children>
+            </VBox>
+         </children>
+      </HBox>
+      <Label fx:id="statusLabel" maxWidth="Infinity" styleClass="status-label" text="" />
+      <VBox maxHeight="Infinity" spacing="8.0" styleClass="card" VBox.vgrow="ALWAYS">
+         <padding>
+            <Insets bottom="12.0" left="18.0" right="18.0" top="12.0" />
+         </padding>
+         <children>
+            <Label styleClass="section-title" text="Sales" />
+            <TableView fx:id="salesTable" maxHeight="Infinity" prefHeight="140.0" VBox.vgrow="ALWAYS">
+               <columns>
+                  <TableColumn fx:id="saleIdCol" prefWidth="50.0" text="ID" />
+                  <TableColumn fx:id="saleDateCol" prefWidth="120.0" text="Date" />
+                  <TableColumn fx:id="saleBuyerCol" prefWidth="120.0" text="Buyer" />
+                  <TableColumn fx:id="saleFarmerCol" prefWidth="120.0" text="Farmer" />
+                  <TableColumn fx:id="saleCropCol" prefWidth="80.0" text="Crop" />
+                  <TableColumn fx:id="saleQtyCol" prefWidth="80.0" text="Qty" />
+                  <TableColumn fx:id="salePriceCol" prefWidth="80.0" text="Price/kg" />
+                  <TableColumn fx:id="saleTotalCol" prefWidth="90.0" text="Total" />
+               </columns>
+               <columnResizePolicy>
+                  <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+               </columnResizePolicy>
+               <placeholder>
+                  <Label styleClass="placeholder-text" text="No sales yet" />
+               </placeholder>
+            </TableView>
+         </children>
+      </VBox>
+      <VBox maxHeight="Infinity" spacing="8.0" styleClass="card" VBox.vgrow="ALWAYS">
+         <padding>
+            <Insets bottom="12.0" left="18.0" right="18.0" top="12.0" />
+         </padding>
+         <children>
+            <Label styleClass="section-title" text="Losses (spoiled batches)" />
+            <TableView fx:id="lossTable" maxHeight="Infinity" prefHeight="140.0" VBox.vgrow="ALWAYS">
+               <columns>
+                  <TableColumn fx:id="lossIdCol" prefWidth="55.0" text="Batch" />
+                  <TableColumn fx:id="lossFarmerCol" prefWidth="120.0" text="Farmer" />
+                  <TableColumn fx:id="lossCropCol" prefWidth="80.0" text="Crop" />
+                  <TableColumn fx:id="lossQtyCol" prefWidth="85.0" text="Harvested" />
+                  <TableColumn fx:id="lossSoldCol" prefWidth="75.0" text="Sold" />
+                  <TableColumn fx:id="lossLostCol" prefWidth="75.0" text="Lost" />
+                  <TableColumn fx:id="lossValueCol" prefWidth="90.0" text="Value lost" />
+                  <TableColumn fx:id="lossExpiryCol" prefWidth="90.0" text="Expired" />
+               </columns>
+               <columnResizePolicy>
+                  <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+               </columnResizePolicy>
+               <placeholder>
+                  <Label styleClass="placeholder-text" text="No spoiled batches" />
+               </placeholder>
+            </TableView>
+         </children>
+      </VBox>
+   </children>
+</VBox>
