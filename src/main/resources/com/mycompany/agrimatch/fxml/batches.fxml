@@ -69,6 +69,31 @@
             </HBox>
          </children>
       </VBox>
+        <VBox spacing="12.0" styleClass="card">
+         <padding>
+            <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
+         </padding>
+         <children>
+            <Label styleClass="section-title" text="Crop not in the list? Add it" />
+            <HBox alignment="BOTTOM_LEFT" spacing="12.0">
+               <children>
+                  <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="field-label" text="Crop name" />
+                        <TextField fx:id="newCropField" maxWidth="Infinity" promptText="e.g. Squash" />
+                     </children>
+                  </VBox>
+                  <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="field-label" text="Shelf life estimate (days)" />
+                        <TextField fx:id="newShelfField" maxWidth="Infinity" onAction="#onAddCrop" promptText="days it stays sellable after harvest, e.g. 7" />
+                     </children>
+                  </VBox>
+                  <Button mnemonicParsing="false" onAction="#onAddCrop" styleClass="btn-secondary" text="Add crop" />
+               </children>
+            </HBox>
+         </children>
+      </VBox>
       <Label fx:id="statusLabel" maxWidth="Infinity" styleClass="status-label" text="" />
       <VBox maxHeight="Infinity" spacing="12.0" styleClass="card" VBox.vgrow="ALWAYS">
          <padding>

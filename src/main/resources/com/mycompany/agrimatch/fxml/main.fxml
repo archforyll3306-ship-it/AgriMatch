@@ -34,6 +34,7 @@
             <Button fx:id="navMatches" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showMatches" styleClass="nav-button" text="Matches" />
             <Button fx:id="navReservations" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showReservations" styleClass="nav-button" text="Reservations" />
             <Button fx:id="navReports" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showReports" styleClass="nav-button" text="Reports" />
+            <Button fx:id="navSettings" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showSettings" styleClass="nav-button" text="Settings" />
             <Region VBox.vgrow="ALWAYS" />
             <Label fx:id="userLabel" styleClass="sidebar-footer" text="" wrapText="true" />
             <Button alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#onLogout" styleClass="nav-button" text="Log out" />

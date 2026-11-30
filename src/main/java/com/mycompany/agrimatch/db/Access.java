@@ -16,7 +16,14 @@ public final class Access {
     public static void requireStaff() {
         if (!staff()) throw new IllegalStateException("Only the coordinator can do this.");
     }
-
+    
+    /** Adding a crop: the coordinator or any farmer, but not a buyer. */
+    public static void requireStaffOrFarmer() {
+        if (staff()) return;
+        if (!AuthService.current().isFarmer())
+            throw new IllegalStateException("Only farmers and the coordinator can add crops.");
+    }
+    
     /** Staff may act for any farmer; a farmer only for themselves. */
     public static void requireFarmer(int farmerId) {
         if (staff()) return;

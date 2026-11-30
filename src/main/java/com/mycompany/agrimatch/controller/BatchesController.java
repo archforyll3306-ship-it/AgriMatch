@@ -14,6 +14,7 @@ import javafx.scene.control.*;
 import javafx.util.StringConverter;
 import com.mycompany.agrimatch.db.AuthService;
 import java.util.List;
+import com.mycompany.agrimatch.db.CropService;
 
 public class BatchesController {
 
@@ -21,11 +22,13 @@ public class BatchesController {
     @FXML private ComboBox<Crop> cropBox;
     @FXML private TextField qtyField;
     @FXML private TextField priceField;
+    @FXML private TextField newCropField;
+    @FXML private TextField newShelfField;
     @FXML private DatePicker harvestPicker;
     @FXML private Label statusLabel;
     @FXML private TableView<BatchRow> dataTable;
     @FXML private TableColumn<BatchRow, String> idCol, farmerCol, cropCol, qtyCol, priceCol, harvestCol, statusCol;
-
+    
     @FXML
     public void initialize() {
         idCol.setCellValueFactory(cd -> new SimpleStringProperty("#" + cd.getValue().id()));
@@ -41,7 +44,9 @@ public class BatchesController {
             @Override public Farmer fromString(String s) { return null; }
         });
         cropBox.setConverter(new StringConverter<Crop>() {
-            @Override public String toString(Crop c) { return c == null ? "" : c.name(); }
+            @Override public String toString(Crop c) {
+                return c == null ? "" : c.name() + " (" + c.shelfLifeDays() + " days)";   // shows the shelf-life estimate
+            }
             @Override public Crop fromString(String s) { return null; }
         });
         harvestPicker.setValue(LocalDate.now());
@@ -67,7 +72,31 @@ public class BatchesController {
             setStatus("Database error: " + e.getMessage(), true);
         }
     }
-
+    
+        /** Adds a new crop with its shelf-life estimate, then selects it in the crop list. */
+    @FXML
+    private void onAddCrop() {
+        int days;
+        try {
+            days = Integer.parseInt(newShelfField.getText().trim());
+        } catch (NumberFormatException e) {
+            setStatus("Shelf life must be a whole number of days.", true);
+            return;
+        }
+        try {
+            int id = CropService.addCrop(newCropField.getText(), days);
+            newCropField.clear();
+            newShelfField.clear();
+            loadData();
+            for (Crop c : cropBox.getItems()) if (c.id() == id) cropBox.setValue(c);
+            setStatus("Crop added and selected in the list above.", false);
+        } catch (IllegalStateException e) {
+            setStatus(e.getMessage(), true);
+        } catch (SQLException e) {
+            setStatus("Database error: " + e.getMessage(), true);
+        }
+    }
+    
     @FXML private void onRefresh() { loadData(); setStatus("", false); }
 
     @FXML

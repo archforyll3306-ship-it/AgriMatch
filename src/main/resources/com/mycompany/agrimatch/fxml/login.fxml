@@ -26,16 +26,21 @@
             <VBox spacing="4.0">
                <children>
                   <Label styleClass="field-label" text="Password" />
-                    <StackPane>
+                  <StackPane>
                      <children>
                         <PasswordField fx:id="passwordField" maxWidth="Infinity" onAction="#onLogin" promptText="Password" />
                         <TextField fx:id="passwordText" maxWidth="Infinity" onAction="#onLogin" promptText="Password" visible="false" />
+                        <ToggleButton fx:id="showPassword" mnemonicParsing="false" styleClass="eye-button" StackPane.alignment="CENTER_RIGHT">
+                           <StackPane.margin>
+                              <Insets right="4.0" />
+                           </StackPane.margin>
+                        </ToggleButton>
                      </children>
                   </StackPane>
-                  <CheckBox fx:id="showPassword" mnemonicParsing="false" onAction="#onTogglePassword" text="Show password" />
                </children>
             </VBox>
             <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#onLogin" styleClass="btn-primary" text="Log in" />
+            <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#onSignup" styleClass="btn-secondary" text="Create an account" />
             <Label fx:id="statusLabel" maxWidth="Infinity" styleClass="status-label" text="" wrapText="true" />
          </children>
       </VBox>

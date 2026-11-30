@@ -23,6 +23,9 @@ public class AuthService {
     public static User current() { return current; }
     public static void logout()  { current = null; }
 
+    /** Used by Settings after the username changes, so the sidebar and checks see the new name. */
+    static void setCurrent(User u) { current = u; }
+
     /** Checks the username and password. Returns the User, or throws a readable message. */
     public static User login(String username, String password) throws SQLException {
         if (username == null || username.isBlank() || password == null || password.isEmpty())
@@ -52,7 +55,7 @@ public class AuthService {
     }
 
     /** SHA-256 as 64 hex characters, the same format SQL's SHA2(x, 256) produces. */
-    static String sha256(String text) {
+    public static String sha256(String text) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();

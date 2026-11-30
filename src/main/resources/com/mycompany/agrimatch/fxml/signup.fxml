@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox alignment="CENTER" prefHeight="650.0" prefWidth="1000.0" styleClass="page" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.agrimatch.controller.SignupController">
+   <stylesheets>
+      <URL value="@../css/styles.css" />
+   </stylesheets>
+   <children>
+      <VBox maxWidth="520.0" spacing="12.0" styleClass="card">
+         <padding>
+            <Insets bottom="24.0" left="28.0" right="28.0" top="24.0" />
+         </padding>
+         <children>
+            <Label styleClass="page-title" text="Create an account" />
+            <Label styleClass="page-subtitle" text="For farmers and buyers. Your location comes from the barangay you choose." />
+            <HBox spacing="12.0">
+               <children>
+                  <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="field-label" text="I am a" />
+                        <ComboBox fx:id="roleBox" maxWidth="Infinity" promptText="Farmer or buyer" />
+                     </children>
+                  </VBox>
+                  <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="field-label" text="Barangay" />
+                        <ComboBox fx:id="barangayBox" maxWidth="Infinity" promptText="Choose a barangay" />
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+            <HBox spacing="12.0">
+               <children>
+                  <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="field-label" text="Full name" />
+                        <TextField fx:id="nameField" maxWidth="Infinity" promptText="e.g. Juan Dela Cruz" />
+                     </children>
+                  </VBox>
+                  <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="field-label" text="Contact number" />
+                        <TextField fx:id="contactField" maxWidth="Infinity" promptText="e.g. 09171234567" />
+                        <Label fx:id="contactError" maxWidth="Infinity" prefWidth="1.0" styleClass="field-error-text" text="" wrapText="true" />
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+            <HBox spacing="12.0">
+               <children>
+                  <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="field-label" text="Username" />
+                        <TextField fx:id="usernameField" maxWidth="Infinity" promptText="letters, digits, . or _" />
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+            <HBox spacing="12.0">
+               <children>
+                  <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="field-label" text="Password (6+ characters)" />
+                        <StackPane>
+                           <children>
+                              <PasswordField fx:id="passwordField" maxWidth="Infinity" promptText="Password" />
+                              <TextField fx:id="passwordText" maxWidth="Infinity" promptText="Password" visible="false" />
+                              <ToggleButton fx:id="showPassword" mnemonicParsing="false" styleClass="eye-button" StackPane.alignment="CENTER_RIGHT">
+                                 <StackPane.margin>
+                                    <Insets right="4.0" />
+                                 </StackPane.margin>
+                              </ToggleButton>
+                           </children>
+                        </StackPane>
+                     </children>
+                  </VBox>
+                  <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="field-label" text="Confirm password" />
+                        <StackPane>
+                           <children>
+                              <PasswordField fx:id="confirmField" maxWidth="Infinity" onAction="#onSignup" promptText="Repeat password" />
+                              <TextField fx:id="confirmText" maxWidth="Infinity" onAction="#onSignup" promptText="Repeat password" visible="false" />
+                              <ToggleButton fx:id="showConfirm" mnemonicParsing="false" styleClass="eye-button" StackPane.alignment="CENTER_RIGHT">
+                                 <StackPane.margin>
+                                    <Insets right="4.0" />
+                                 </StackPane.margin>
+                              </ToggleButton>
+                           </children>
+                        </StackPane>
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+            <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#onSignup" styleClass="btn-primary" text="Create account" />
+            <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#onBack" styleClass="btn-secondary" text="Back to login" />
+            <Label fx:id="statusLabel" maxWidth="Infinity" styleClass="status-label" text="" wrapText="true" />
+         </children>
+      </VBox>
+   </children>
+</VBox>

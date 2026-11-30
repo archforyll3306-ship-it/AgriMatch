@@ -24,13 +24,16 @@ public class MainController {
     @FXML private Button navMatches;
     @FXML private Button navReservations;
     @FXML private Button navReports;
+    @FXML private Button navSettings;
 
+    private static MainController instance;      // so Settings can refresh the "Signed in as" label
     private List<Button> allButtons;
 
     @FXML
     public void initialize() {
+        instance = this;
         allButtons = List.of(navDashboard, navFarmers, navBuyers, navBatches,
-                navRequests, navMatches, navReservations, navReports);
+                navRequests, navMatches, navReservations, navReports, navSettings);
 
         AuthService.User u = AuthService.current();
         boolean staff  = u == null || u.isStaff();     // nobody logged in = treated as staff (dev only)
@@ -46,8 +49,10 @@ public class MainController {
         setShown(navMatches, staff || buyer);
         setShown(navReservations, true);
         setShown(navReports, true);
+        
 
-        userLabel.setText(u == null ? "" : "Signed in as " + u.username() + " (" + u.role() + ")");
+        setShown(navSettings, u != null);            // every logged-in user has Settings
+        updateUserLabel();
 
         // first screen: Dashboard for staff, Batches for a farmer, Requests for a buyer
         if (staff)       show("dashboard", navDashboard);
@@ -59,6 +64,16 @@ public class MainController {
         b.setVisible(shown);
         b.setManaged(shown);
     }
+    
+    private void updateUserLabel() {
+        AuthService.User u = AuthService.current();
+        userLabel.setText(u == null ? "" : "Signed in as " + u.username() + " (" + u.role() + ")");
+    }
+
+    /** Called by Settings after the username changes. */
+    static void refreshUserLabel() {
+        if (instance != null) instance.updateUserLabel();
+    }
 
     @FXML private void showDashboard()    { show("dashboard", navDashboard); }
     @FXML private void showFarmers()      { show("farmers", navFarmers); }
@@ -68,6 +83,7 @@ public class MainController {
     @FXML private void showMatches()      { show("matches", navMatches); }
     @FXML private void showReservations() { show("reservations", navReservations); }
     @FXML private void showReports()      { show("reports", navReports); }
+    @FXML private void showSettings()     { show("settings", navSettings); }
 
     @FXML
     private void onLogout() {

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox maxHeight="Infinity" maxWidth="Infinity" prefHeight="650.0" prefWidth="780.0" spacing="16.0" styleClass="page" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.agrimatch.controller.SettingsController">
+  <stylesheets>
+    <URL value="@../css/styles.css" />
+  </stylesheets>
+  <padding>
+    <Insets bottom="0.0" left="28.0" right="28.0" top="24.0" />
+  </padding>
+  <children>
+    <VBox spacing="2.0">
+      <children>
+        <Label styleClass="page-title" text="Settings" />
+        <Label styleClass="page-subtitle" text="Edit your details, change your password or delete your account" />
+      </children>
+    </VBox>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: transparent;" VBox.vgrow="ALWAYS">
+      <content>
+        <VBox spacing="16.0" styleClass="page">
+          <padding>
+            <Insets bottom="24.0" left="2.0" right="8.0" top="2.0" />
+          </padding>
+          <children>
+
+            <!-- ===== My details ===== -->
+            <VBox spacing="12.0" styleClass="card">
+              <padding>
+                <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
+              </padding>
+              <children>
+                <Label styleClass="section-title" text="My details" />
+                <VBox fx:id="personFields" spacing="12.0">
+                  <children>
+                    <HBox spacing="12.0">
+                      <children>
+                        <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                          <children>
+                            <Label styleClass="field-label" text="Full name" />
+                            <TextField fx:id="nameField" maxWidth="Infinity" />
+                          </children>
+                        </VBox>
+                        <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                          <children>
+                            <Label styleClass="field-label" text="Contact number" />
+                            <TextField fx:id="contactField" maxWidth="Infinity" promptText="e.g. 09171234567" />
+                            <Label fx:id="contactError" maxWidth="Infinity" prefWidth="1.0" styleClass="field-error-text" text="" wrapText="true" />
+                          </children>
+                        </VBox>
+                      </children>
+                    </HBox>
+                    <VBox maxWidth="Infinity" spacing="4.0">
+                      <children>
+                        <Label styleClass="field-label" text="Barangay" />
+                        <ComboBox fx:id="barangayBox" maxWidth="Infinity" promptText="Choose a barangay" />
+                      </children>
+                    </VBox>
+                  </children>
+                </VBox>
+                <VBox maxWidth="Infinity" spacing="4.0">
+                  <children>
+                    <Label styleClass="field-label" text="Username" />
+                    <TextField fx:id="usernameField" maxWidth="Infinity" promptText="letters, digits, . or _" />
+                  </children>
+                </VBox>
+                <Button mnemonicParsing="false" onAction="#onSaveDetails" styleClass="btn-primary" text="Save changes" />
+                <Label fx:id="detailsStatus" maxWidth="Infinity" styleClass="status-label" text="" wrapText="true" />
+              </children>
+            </VBox>
+
+            <!-- ===== Change password ===== -->
+            <VBox spacing="12.0" styleClass="card">
+              <padding>
+                <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
+              </padding>
+              <children>
+                <Label styleClass="section-title" text="Change password" />
+                <HBox spacing="12.0">
+                  <children>
+
+                    <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                      <children>
+                        <Label styleClass="field-label" text="Current password" />
+                        <StackPane>
+                          <children>
+                            <PasswordField fx:id="currentField" maxWidth="Infinity" promptText="Current password" styleClass="reveal-field" />
+                            <TextField fx:id="currentText" maxWidth="Infinity" promptText="Current password" styleClass="reveal-field" visible="false" />
+                            <CheckBox fx:id="showCurrent" mnemonicParsing="false" styleClass="reveal-check" text="" StackPane.alignment="CENTER_RIGHT">
+                              <StackPane.margin>
+                                <Insets right="10.0" />
+                              </StackPane.margin>
+                              <tooltip>
+                                <Tooltip text="Show password" />
+                              </tooltip>
+                            </CheckBox>
+                          </children>
+                        </StackPane>
+                      </children>
+                    </VBox>
+
+                    <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                      <children>
+                        <Label styleClass="field-label" text="New password (6+ characters)" />
+                        <StackPane>
+                          <children>
+                            <PasswordField fx:id="newField" maxWidth="Infinity" promptText="New password" styleClass="reveal-field" />
+                            <TextField fx:id="newText" maxWidth="Infinity" promptText="New password" styleClass="reveal-field" visible="false" />
+                            <CheckBox fx:id="showNew" mnemonicParsing="false" styleClass="reveal-check" text="" StackPane.alignment="CENTER_RIGHT">
+                              <StackPane.margin>
+                                <Insets right="10.0" />
+                              </StackPane.margin>
+                              <tooltip>
+                                <Tooltip text="Show password" />
+                              </tooltip>
+                            </CheckBox>
+                          </children>
+                        </StackPane>
+                      </children>
+                    </VBox>
+
+                    <VBox maxWidth="Infinity" spacing="4.0" HBox.hgrow="ALWAYS">
+                      <children>
+                        <Label styleClass="field-label" text="Confirm new password" />
+                        <StackPane>
+                          <children>
+                            <PasswordField fx:id="confirmField" maxWidth="Infinity" promptText="Repeat new password" styleClass="reveal-field" />
+                            <TextField fx:id="confirmText" maxWidth="Infinity" promptText="Repeat new password" styleClass="reveal-field" visible="false" />
+                            <CheckBox fx:id="showConfirm" mnemonicParsing="false" styleClass="reveal-check" text="" StackPane.alignment="CENTER_RIGHT">
+                              <StackPane.margin>
+                                <Insets right="10.0" />
+                              </StackPane.margin>
+                              <tooltip>
+                                <Tooltip text="Show password" />
+                              </tooltip>
+                            </CheckBox>
+                          </children>
+                        </StackPane>
+                      </children>
+                    </VBox>
+
+                  </children>
+                </HBox>
+                <Button mnemonicParsing="false" onAction="#onChangePassword" styleClass="btn-primary" text="Change password" />
+                <Label fx:id="passwordStatus" maxWidth="Infinity" styleClass="status-label" text="" wrapText="true" />
+              </children>
+            </VBox>
+
+            <!-- ===== Delete account ===== -->
+            <VBox fx:id="deleteCard" spacing="10.0" styleClass="card, danger-card">
+              <padding>
+                <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
+              </padding>
+              <children>
+                <Label styleClass="section-title" text="Delete account" />
+                <Label styleClass="page-subtitle" text="This removes your login and your details and takes your unsold stock or open requests off the market. It cannot be undone. Sales you have already completed stay in the reports without your name." wrapText="true" />
+                <Button mnemonicParsing="false" onAction="#onDelete" styleClass="btn-danger" text="Delete my account..." />
+                <Label fx:id="deleteStatus" maxWidth="Infinity" styleClass="status-label" text="" wrapText="true" />
+              </children>
+            </VBox>
+
+          </children>
+        </VBox>
+      </content>
+    </ScrollPane>
+  </children>
+</VBox>

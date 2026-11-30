@@ -4,7 +4,7 @@ import com.mycompany.agrimatch.AgriMatch;
 import com.mycompany.agrimatch.db.AuthService;
 import java.sql.SQLException;
 import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
+import javafx.scene.control.ToggleButton; 
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -14,7 +14,7 @@ public class LoginController {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
     @FXML private TextField passwordText;      // shows the same password as plain text
-    @FXML private CheckBox showPassword;
+    @FXML private ToggleButton showPassword;
     @FXML private Label statusLabel;
 
     @FXML
@@ -22,18 +22,17 @@ public class LoginController {
         statusLabel.visibleProperty().bind(statusLabel.textProperty().isNotEmpty());
         statusLabel.managedProperty().bind(statusLabel.visibleProperty());
 
-        // both fields always hold the same text; the checkbox only decides which one is visible
-        passwordText.textProperty().bindBidirectional(passwordField.textProperty());
-    }
+        // the checkbox inside the field shows or hides the password
+        PasswordReveal.install(passwordField, passwordText, showPassword);
+    }   
 
     @FXML
-    private void onTogglePassword() {
-        boolean show = showPassword.isSelected();
-        passwordText.setVisible(show);
-        passwordField.setVisible(!show);
-        TextField active = show ? passwordText : passwordField;
-        active.requestFocus();
-        active.positionCaret(active.getText().length());
+    private void onSignup() {
+        try {
+            AgriMatch.showScreen("signup");
+        } catch (Exception e) {
+            setStatus("Could not open sign up: " + e.getMessage());
+        }
     }
 
     @FXML
