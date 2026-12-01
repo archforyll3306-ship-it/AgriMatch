@@ -14,6 +14,9 @@ import javafx.util.StringConverter;
 import com.mycompany.agrimatch.db.AuthService;
 import java.util.List;
 import javafx.collections.ObservableList;
+import javafx.beans.binding.Bindings;
+import javafx.geometry.Insets;
+import javafx.scene.layout.GridPane;
 
 public class RequestsController {
 
