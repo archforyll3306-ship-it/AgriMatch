@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.sql.*;
 
 public class RequestService {
+        private static final double EPS = 0.001;
 
     /** Adds an OPEN buyer request. maxPricePerKg may be null (no price limit). Returns request_id. */
     public static int addRequest(int buyerId, int cropId, double quantity,
@@ -77,6 +78,66 @@ public class RequestService {
         }
     }
 
+     /**
+     * Changes the quantity and max price of an OPEN or PARTIALLY_FULFILLED request. The quantity cannot drop
+     * below the kg already reserved, and the status is re-worked from the new numbers. A null maxPricePerKg
+     * means no price limit. Existing reservations keep the price they were made at.
+     */
+    public static void updateRequest(int requestId, double quantity, Double maxPricePerKg) throws SQLException {
+        if (quantity <= 0)
+            throw new IllegalStateException("Quantity must be more than 0.");
+        if (maxPricePerKg != null && maxPricePerKg < 0)
+            throw new IllegalStateException("Max price cannot be negative.");
+
+        try (Connection c = DBConnection.get()) {
+            c.setAutoCommit(false);
+            try {
+                String status;
+                try (PreparedStatement ps = c.prepareStatement(
+                        "SELECT status, buyer_id FROM buyer_requests WHERE request_id = ? FOR UPDATE")) {
+                    ps.setInt(1, requestId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) throw new IllegalStateException("Request not found.");
+                        status = rs.getString(1);
+                        Access.requireBuyer(rs.getInt(2));
+                    }
+                }
+                if (!status.equals("OPEN") && !status.equals("PARTIALLY_FULFILLED"))
+                    throw new IllegalStateException(
+                            "Only open requests can be edited (this one is " + status + ").");
+
+                double reserved;
+                try (PreparedStatement ps = c.prepareStatement(
+                        "SELECT COALESCE(SUM(reserved_quantity),0) FROM reservations WHERE request_id = ? "
+                      + "AND status IN ('PENDING','CONFIRMED','COMPLETED')")) {
+                    ps.setInt(1, requestId);
+                    try (ResultSet rs = ps.executeQuery()) { rs.next(); reserved = rs.getDouble(1); }
+                }
+                if (quantity + EPS < reserved)
+                    throw new IllegalStateException(String.format(
+                            "%.0f kg of this request is already reserved, so the quantity cannot go below that.",
+                            reserved));
+
+                String newStatus = reserved <= EPS ? "OPEN"
+                                 : (reserved + EPS < quantity ? "PARTIALLY_FULFILLED" : "FULFILLED");
+                try (PreparedStatement ps = c.prepareStatement(
+                        "UPDATE buyer_requests SET requested_quantity = ?, max_price_per_kg = ?, status = ? "
+                      + "WHERE request_id = ?")) {
+                    ps.setBigDecimal(1, BigDecimal.valueOf(quantity));
+                    if (maxPricePerKg == null) ps.setNull(2, Types.DECIMAL);
+                    else ps.setBigDecimal(2, BigDecimal.valueOf(maxPricePerKg));
+                    ps.setString(3, newStatus);
+                    ps.setInt(4, requestId);
+                    ps.executeUpdate();
+                }
+                c.commit();
+            } catch (SQLException | RuntimeException e) {
+                c.rollback();
+                throw e;
+            }
+        }
+    }
+    
     private static void requireExists(Connection c, String sql, int id, String message) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, id);

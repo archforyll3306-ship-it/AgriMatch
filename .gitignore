@@ -23,3 +23,5 @@
 hs_err_pid*
 replay_pid*
 /target/
+# Local settings (keep the .example file, not this one)
+agrimatch.properties

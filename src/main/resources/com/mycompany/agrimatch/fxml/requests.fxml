@@ -22,6 +22,7 @@
                </children>
             </VBox>
             <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="editButton" disable="true" mnemonicParsing="false" onAction="#onEdit" styleClass="btn-secondary" text="Edit selected request" />
             <Button fx:id="cancelButton" disable="true" mnemonicParsing="false" onAction="#onCancel" styleClass="btn-secondary" text="Cancel selected request" />
             <Button mnemonicParsing="false" onAction="#onRefresh" styleClass="btn-secondary" text="Refresh" />
          </children>
@@ -70,7 +71,15 @@
             <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
          </padding>
          <children>
-            <Label styleClass="section-title" text="All requests" />
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+               <children>
+                  <Label styleClass="section-title" text="All requests" />
+                  <Label fx:id="countLabel" styleClass="page-subtitle" text="" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <ComboBox fx:id="statusFilter" prefWidth="170.0" />
+                  <TextField fx:id="searchField" prefWidth="240.0" promptText="Search buyer, crop or ID" />
+               </children>
+            </HBox>
             <TableView fx:id="dataTable" maxHeight="Infinity" VBox.vgrow="ALWAYS">
                <columns>
                   <TableColumn fx:id="idCol" prefWidth="50.0" text="ID" />

@@ -162,7 +162,7 @@ public final class AccountService {
             requirePassword(c, u, currentPassword);
             try (PreparedStatement ps = c.prepareStatement(
                     "UPDATE users SET password_hash = ? WHERE user_id = ?")) {
-                ps.setString(1, AuthService.sha256(newPassword));
+                ps.setString(1, PasswordHasher.hash(newPassword));
                 ps.setInt(2, u.id());
                 ps.executeUpdate();
             }
@@ -175,7 +175,7 @@ public final class AccountService {
         try (PreparedStatement ps = c.prepareStatement("SELECT password_hash FROM users WHERE user_id = ?")) {
             ps.setInt(1, u.id());
             try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next() || !rs.getString(1).equalsIgnoreCase(AuthService.sha256(password)))
+                if (!rs.next() || !PasswordHasher.verify(password, rs.getString(1)))
                     throw new IllegalStateException("Wrong password.");
             }
         }

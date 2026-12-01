@@ -1,0 +1,6 @@
+# Copy this file to "agrimatch.properties" and edit it for your machine.
+db.host=localhost
+db.port=3306
+db.name=agrimatch_db
+db.user=root
+db.password=

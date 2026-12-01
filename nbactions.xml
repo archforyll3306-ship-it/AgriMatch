@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <actions>
-        <action>
-            <actionName>CUSTOM-Run JavaFX</actionName>
-            <displayName>Run JavaFX</displayName>
-            <goals>
-                <goal>javafx:run</goal>
-            </goals>
-        </action>
-    </actions>
+    <action>
+        <actionName>run</actionName>
+        <goals>
+            <goal>javafx:run</goal>
+        </goals>
+    </action>
+    <action>
+        <actionName>CUSTOM-Run JavaFX</actionName>
+        <displayName>Run JavaFX</displayName>
+        <goals>
+            <goal>javafx:run</goal>
+        </goals>
+    </action>
+</actions>

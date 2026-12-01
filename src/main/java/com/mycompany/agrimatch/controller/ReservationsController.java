@@ -10,13 +10,19 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import com.mycompany.agrimatch.db.AuthService;
+import javafx.collections.ObservableList;
 
 public class ReservationsController {
 
     @FXML private Label statusLabel;
     @FXML private Button confirmButton, completeButton, cancelButton, spoilButton;
+    @FXML private TextField searchField;
+    @FXML private ComboBox<String> statusFilter;
+    @FXML private Label countLabel;
     @FXML private TableView<ReservationRow> dataTable;
     @FXML private TableColumn<ReservationRow, String> idCol, buyerCol, farmerCol, cropCol, qtyCol, priceCol, distCol, statusCol;
+    
+    private final ObservableList<ReservationRow> data = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
@@ -29,6 +35,19 @@ public class ReservationsController {
         distCol.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().km() == null
                 ? "?" : String.format("%.1f km", cd.getValue().km())));
         statusCol.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().status()));
+        
+        // sort numbers as numbers (9 before 100), not as text
+        idCol.setComparator(TableSearch.byNumber());
+        qtyCol.setComparator(TableSearch.byNumber());
+        priceCol.setComparator(TableSearch.byNumber());
+        distCol.setComparator(TableSearch.byNumber());
+
+        statusFilter.setItems(FXCollections.observableArrayList(
+                TableSearch.ALL, "PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"));
+        statusFilter.setValue(TableSearch.ALL);
+        TableSearch.install(dataTable, data, searchField,
+                r -> r.buyer() + " " + r.farmer() + " " + r.crop() + " " + r.id() + " " + r.status(),
+                statusFilter, ReservationRow::status, countLabel);
 
         // buttons only enabled when the selected reservation is in a state they apply to
         dataTable.getSelectionModel().selectedItemProperty().addListener((o, a, r) -> updateButtons(r));
@@ -54,7 +73,7 @@ public class ReservationsController {
 
     private void loadData() {
         try {
-            dataTable.setItems(FXCollections.observableArrayList(Repository.reservationRows()));
+            data.setAll(Repository.reservationRows());
             updateButtons(null);
         } catch (SQLException e) {
             setStatus("Database error: " + e.getMessage(), true);

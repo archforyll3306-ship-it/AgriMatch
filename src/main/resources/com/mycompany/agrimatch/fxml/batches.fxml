@@ -22,6 +22,8 @@
                </children>
             </VBox>
             <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="editButton" disable="true" mnemonicParsing="false" onAction="#onEdit" styleClass="btn-secondary" text="Edit selected" />
+            <Button fx:id="deleteButton" disable="true" mnemonicParsing="false" onAction="#onDelete" styleClass="btn-secondary" text="Delete selected" />
             <Button mnemonicParsing="false" onAction="#onRefresh" styleClass="btn-secondary" text="Refresh" />
          </children>
       </HBox>
@@ -100,7 +102,15 @@
             <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
          </padding>
          <children>
-            <Label styleClass="section-title" text="All batches" />
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+               <children>
+                  <Label styleClass="section-title" text="All batches" />
+                  <Label fx:id="countLabel" styleClass="page-subtitle" text="" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <ComboBox fx:id="statusFilter" prefWidth="130.0" />
+                  <TextField fx:id="searchField" prefWidth="260.0" promptText="Search farmer, crop, ID or date" />
+               </children>
+            </HBox>
             <TableView fx:id="dataTable" maxHeight="Infinity" VBox.vgrow="ALWAYS">
                <columns>
                   <TableColumn fx:id="idCol" prefWidth="50.0" text="ID" />

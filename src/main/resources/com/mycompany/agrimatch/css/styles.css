@@ -123,7 +123,9 @@
     -fx-border-color: transparent transparent -border transparent;
     -fx-size: 36px;
 }
-.table-view .column-header .label { -fx-text-fill: -agri-800; -fx-font-weight: bold; -fx-font-size: 12px; }
+.table-view .column-header .label { -fx-text-fill: -agri-800; -fx-font-weight: bold; -fx-font-size: 12px; -fx-content-display: right; -fx-graphic-text-gap: 5; }
+.table-view .column-header .sort-hint { -fx-text-fill: #a9bdb0; -fx-font-weight: normal; -fx-font-size: 12px; }
+.table-view .column-header:hover .sort-hint { -fx-text-fill: -agri-600; }
 .table-row-cell { -fx-background-color: -surface; -fx-cell-size: 38px; -fx-border-color: transparent transparent #eef2ef transparent; }
 .table-row-cell:odd { -fx-background-color: #fafcfb; }
 .table-row-cell:hover { -fx-background-color: -agri-50; }

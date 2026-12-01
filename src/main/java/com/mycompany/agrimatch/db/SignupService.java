@@ -42,7 +42,7 @@ public final class SignupService {
                         "INSERT INTO users (username, password_hash, role, farmer_id, buyer_id) VALUES (?,?,?,?,?)",
                         Statement.RETURN_GENERATED_KEYS)) {
                     ps.setString(1, user);
-                    ps.setString(2, AuthService.sha256(password));
+                    ps.setString(2, PasswordHasher.hash(password));
                     ps.setString(3, role);
                     if (farmer) { ps.setInt(4, personId); ps.setNull(5, Types.INTEGER); }
                     else        { ps.setNull(4, Types.INTEGER); ps.setInt(5, personId); }

@@ -15,6 +15,10 @@ import javafx.util.StringConverter;
 import com.mycompany.agrimatch.db.AuthService;
 import java.util.List;
 import com.mycompany.agrimatch.db.CropService;
+import javafx.collections.ObservableList;
+import javafx.beans.binding.Bindings;
+import javafx.geometry.Insets;
+import javafx.scene.layout.GridPane;
 
 public class BatchesController {
 
@@ -26,8 +30,14 @@ public class BatchesController {
     @FXML private TextField newShelfField;
     @FXML private DatePicker harvestPicker;
     @FXML private Label statusLabel;
+    @FXML private Button editButton, deleteButton;
+    @FXML private TextField searchField;
+    @FXML private ComboBox<String> statusFilter;
+    @FXML private Label countLabel;
     @FXML private TableView<BatchRow> dataTable;
     @FXML private TableColumn<BatchRow, String> idCol, farmerCol, cropCol, qtyCol, priceCol, harvestCol, statusCol;
+    
+    private final ObservableList<BatchRow> data = FXCollections.observableArrayList();
     
     @FXML
     public void initialize() {
@@ -38,6 +48,25 @@ public class BatchesController {
         priceCol.setCellValueFactory(cd -> new SimpleStringProperty(String.format("P%.2f", cd.getValue().price())));
         harvestCol.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().harvest().toString()));
         statusCol.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().status()));
+        
+        // sort numbers as numbers (9 before 100), not as text
+        idCol.setComparator(TableSearch.byNumber());
+        qtyCol.setComparator(TableSearch.byNumber());
+        priceCol.setComparator(TableSearch.byNumber());
+
+        statusFilter.setItems(FXCollections.observableArrayList(
+                TableSearch.ALL, "HARVESTED", "LISTED", "RESERVED", "IN_TRANSIT", "SOLD", "SPOILED"));
+        statusFilter.setValue(TableSearch.ALL);
+        TableSearch.install(dataTable, data, searchField,
+                r -> r.farmer() + " " + r.crop() + " " + r.id() + " " + r.status() + " " + r.harvest(),
+                statusFilter, BatchRow::status, countLabel);
+        
+            // Edit only for batches that are still on the market; Delete needs any selection (the service checks the rest)
+        editButton.disableProperty().bind(Bindings.createBooleanBinding(() -> {
+            BatchRow r = dataTable.getSelectionModel().getSelectedItem();
+            return r == null || !(r.status().equals("LISTED") || r.status().equals("RESERVED"));
+        }, dataTable.getSelectionModel().selectedItemProperty()));
+        deleteButton.disableProperty().bind(dataTable.getSelectionModel().selectedItemProperty().isNull());
 
         farmerBox.setConverter(new StringConverter<Farmer>() {
             @Override public String toString(Farmer f) { return f == null ? "" : f.name(); }
@@ -67,7 +96,7 @@ public class BatchesController {
                 farmerBox.setDisable(true);
             }
             cropBox.setItems(FXCollections.observableArrayList(Repository.crops()));
-            dataTable.setItems(FXCollections.observableArrayList(Repository.batchRows()));
+            data.setAll(Repository.batchRows());
         } catch (SQLException e) {
             setStatus("Database error: " + e.getMessage(), true);
         }
@@ -134,6 +163,76 @@ public class BatchesController {
         }
     }
 
+    /** Opens a small form for the selected batch: quantity, price and harvest date. */
+    @FXML
+    private void onEdit() {
+        BatchRow r = dataTable.getSelectionModel().getSelectedItem();
+        if (r == null) return;
+
+        TextField qty = new TextField(plain(r.qty()));
+        TextField price = new TextField(String.format("%.2f", r.price()));
+        DatePicker harvest = new DatePicker(r.harvest());
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(14));
+        grid.addRow(0, new Label("Quantity (kg)"), qty);
+        grid.addRow(1, new Label("Price per kg"), price);
+        grid.addRow(2, new Label("Harvest date"), harvest);
+
+        Dialog<ButtonType> d = new Dialog<>();
+        d.setTitle("Edit batch");
+        d.setHeaderText("Batch #" + r.id() + ": " + r.crop() + " from " + r.farmer());
+        d.getDialogPane().setContent(grid);
+        d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        if (d.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+
+        double q, p;
+        try {
+            q = Double.parseDouble(qty.getText().trim());
+            p = Double.parseDouble(price.getText().trim());
+        } catch (NumberFormatException e) {
+            setStatus("Quantity and price must be numbers.", true);
+            return;
+        }
+        try {
+            BatchService.updateBatch(r.id(), q, p, harvest.getValue());
+            loadData();
+            setStatus("Batch #" + r.id() + " updated.", false);
+        } catch (IllegalStateException e) {
+            setStatus(e.getMessage(), true);
+        } catch (SQLException e) {
+            setStatus("Database error: " + e.getMessage(), true);
+        }
+    }
+
+    /** Deletes the selected batch if it never had a reservation. */
+    @FXML
+    private void onDelete() {
+        BatchRow r = dataTable.getSelectionModel().getSelectedItem();
+        if (r == null) return;
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION,
+                "Delete batch #" + r.id() + " (" + r.crop() + ")? This cannot be undone.",
+                ButtonType.OK, ButtonType.CANCEL);
+        a.setHeaderText("Delete batch");
+        if (a.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+        try {
+            BatchService.deleteBatch(r.id());
+            loadData();
+            setStatus("Batch #" + r.id() + " deleted.", false);
+        } catch (IllegalStateException e) {
+            setStatus(e.getMessage(), true);
+        } catch (SQLException e) {
+            setStatus("Database error: " + e.getMessage(), true);
+        }
+    }
+
+    /** 100.0 shows as "100", 12.5 as "12.5". */
+    private static String plain(double v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v);
+    }
+    
     private void setStatus(String message, boolean error) {
         statusLabel.getStyleClass().setAll("label", "status-label");
         if (!message.isEmpty()) statusLabel.getStyleClass().add(error ? "status-error" : "status-success");
