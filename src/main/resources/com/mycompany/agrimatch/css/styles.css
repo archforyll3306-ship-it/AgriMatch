@@ -64,9 +64,9 @@
     -fx-border-radius: 12;
     -fx-effect: dropshadow(gaussian, rgba(31, 61, 43, 0.08), 10, 0.1, 0, 2);
 }
-.kpi-card { -fx-padding: 16 18 16 18; }
-.kpi-caption { -fx-text-fill: -muted; -fx-font-size: 12px; -fx-font-weight: bold; }
-.kpi-value { -fx-font-size: 34px; -fx-font-weight: bold; -fx-text-fill: -text; }
+.kpi-card { -fx-padding: 10 14 10 14; }
+.kpi-caption { -fx-text-fill: -muted; -fx-font-size: 11px; -fx-font-weight: bold; }
+.kpi-value { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -text; }
 .kpi-green { -fx-border-color: -border -border -border -agri-600; -fx-border-width: 1 1 1 4; }
 .kpi-blue  { -fx-border-color: -border -border -border -blue;     -fx-border-width: 1 1 1 4; }
 .kpi-amber { -fx-border-color: -border -border -border -amber;    -fx-border-width: 1 1 1 4; }

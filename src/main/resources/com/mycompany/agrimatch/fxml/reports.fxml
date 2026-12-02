@@ -87,7 +87,13 @@
             <Insets bottom="12.0" left="18.0" right="18.0" top="12.0" />
          </padding>
          <children>
-            <Label styleClass="section-title" text="Sales" />
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+               <children>
+                  <Label styleClass="section-title" text="Sales" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Button mnemonicParsing="false" onAction="#onExportSales" styleClass="btn-secondary" text="Export CSV" />
+               </children>
+            </HBox>
             <TableView fx:id="salesTable" maxHeight="Infinity" prefHeight="140.0" VBox.vgrow="ALWAYS">
                <columns>
                   <TableColumn fx:id="saleIdCol" prefWidth="50.0" text="ID" />
@@ -113,7 +119,13 @@
             <Insets bottom="12.0" left="18.0" right="18.0" top="12.0" />
          </padding>
          <children>
-            <Label styleClass="section-title" text="Losses (spoiled batches)" />
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+               <children>
+                  <Label styleClass="section-title" text="Losses (spoiled batches)" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Button mnemonicParsing="false" onAction="#onExportLosses" styleClass="btn-secondary" text="Export CSV" />
+               </children>
+            </HBox>
             <TableView fx:id="lossTable" maxHeight="Infinity" prefHeight="140.0" VBox.vgrow="ALWAYS">
                <columns>
                   <TableColumn fx:id="lossIdCol" prefWidth="55.0" text="Batch" />

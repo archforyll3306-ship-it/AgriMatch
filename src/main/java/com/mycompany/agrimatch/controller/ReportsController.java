@@ -13,6 +13,13 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import javafx.stage.FileChooser;
 
 public class ReportsController {
 
@@ -22,6 +29,11 @@ public class ReportsController {
     @FXML private Label spoiledCount, kgLost, valueLost, avgDistance;
     @FXML private Label statusLabel;
 
+    // what the tables currently show, kept so the Export buttons save exactly that
+    private List<SaleRow> sales = List.of();
+    private List<SpoiledRow> losses = List.of();
+    private static File lastFolder;
+    
     @FXML private TableView<SaleRow> salesTable;
     @FXML private TableColumn<SaleRow, String> saleIdCol, saleDateCol, saleBuyerCol, saleFarmerCol,
             saleCropCol, saleQtyCol, salePriceCol, saleTotalCol;
@@ -71,11 +83,67 @@ public class ReportsController {
                     s.requestsFulfilled(), s.requestsTotal()));
             avgDistance.setText(s.avgDistanceKm() == null ? "n/a" : String.format("%.1f km", s.avgDistanceKm()));
 
-            salesTable.setItems(FXCollections.observableArrayList(ReportService.sales()));
-            lossTable.setItems(FXCollections.observableArrayList(ReportService.spoiledBatches()));
+            sales = ReportService.sales();
+            losses = ReportService.spoiledBatches();
+            salesTable.setItems(FXCollections.observableArrayList(sales));
+            lossTable.setItems(FXCollections.observableArrayList(losses));
             setStatus("", false);
         } catch (SQLException e) {
             setStatus("Database error: " + e.getMessage(), true);
+        }
+    }
+    
+    // ---------------------------------------------------------------- export to CSV
+
+    /** Saves the sales table as a CSV file (the backend already limited it to what this role may see). */
+    @FXML
+    private void onExportSales() {
+        if (sales.isEmpty()) { setStatus("There are no sales to export yet.", true); return; }
+        Path file = chooseFile("sales");
+        if (file == null) return;
+
+        List<Object[]> rows = new ArrayList<>();
+        for (SaleRow r : sales)
+            rows.add(new Object[]{r.id(), r.date(), r.buyer(), r.farmer(), r.crop(), r.qty(), r.price(), r.total()});
+        export(file, new String[]{"Sale ID", "Date", "Buyer", "Farmer", "Crop", "Qty (kg)",
+                                  "Price per kg (PHP)", "Total (PHP)"}, rows);
+    }
+
+    /** Saves the spoiled-batches table as a CSV file. */
+    @FXML
+    private void onExportLosses() {
+        if (losses.isEmpty()) { setStatus("There are no spoiled batches to export.", true); return; }
+        Path file = chooseFile("losses");
+        if (file == null) return;
+
+        List<Object[]> rows = new ArrayList<>();
+        for (SpoiledRow r : losses)
+            rows.add(new Object[]{r.batchId(), r.farmer(), r.crop(), r.quantity(), r.soldQty(), r.lostQty(),
+                                  r.pricePerKg(), r.lostValue(), r.expiry()});
+        export(file, new String[]{"Batch ID", "Farmer", "Crop", "Harvested (kg)", "Sold (kg)", "Lost (kg)",
+                                  "Price per kg (PHP)", "Value lost (PHP)", "Expired on"}, rows);
+    }
+
+    /** Asks where to save, suggesting e.g. sales-2026-12-02.csv. Returns null if the person cancels. */
+    private Path chooseFile(String name) {
+        FileChooser fc = new FileChooser();
+        fc.setTitle("Save " + name + " as CSV");
+        fc.setInitialFileName(name + "-" + LocalDate.now() + ".csv");
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV files (*.csv)", "*.csv"));
+        if (lastFolder != null && lastFolder.isDirectory()) fc.setInitialDirectory(lastFolder);
+
+        File chosen = fc.showSaveDialog(salesTable.getScene().getWindow());
+        if (chosen == null) return null;
+        lastFolder = chosen.getParentFile();
+        return chosen.toPath();
+    }
+
+    private void export(Path file, String[] header, List<Object[]> rows) {
+        try {
+            Csv.write(file, header, rows);
+            setStatus("Saved " + rows.size() + " rows to " + file, false);
+        } catch (IOException e) {
+            setStatus("Could not save the file (if it is open in Excel, close it first): " + e.getMessage(), true);
         }
     }
 
