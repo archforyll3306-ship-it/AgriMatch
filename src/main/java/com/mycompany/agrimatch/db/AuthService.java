@@ -53,6 +53,7 @@ public class AuthService {
                 if (PasswordHasher.needsUpgrade(stored)) upgradeHash(c, userId, password);
 
                 current = new User(userId, rs.getString("username"), role, farmerId, buyerId);
+                StockService.autoExpire();   // clean up expired batches and their waiting reservations
                 return current;
             }
         }

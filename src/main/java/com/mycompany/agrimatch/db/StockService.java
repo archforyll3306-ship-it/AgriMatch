@@ -35,6 +35,19 @@ public final class StockService {
     /** Marks every expired LISTED/RESERVED batch as SPOILED. Returns how many were marked. */
     public static int markSpoiled() throws SQLException {
         Access.requireStaff();
+        return expireBatches();
+    }
+        
+          /** Housekeeping at every login. Expiry follows the calendar, so it needs no permission, and it never blocks login. */
+    public static void autoExpire() {
+        try {
+            expireBatches();
+        } catch (SQLException | RuntimeException e) {
+            System.err.println("Auto-expiry skipped: " + e.getMessage());
+        }
+    }
+
+    private static int expireBatches() throws SQLException {
         try (Connection c = DBConnection.get()) {
             c.setAutoCommit(false);
             try {
