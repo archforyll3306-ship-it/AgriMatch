@@ -20,10 +20,18 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.stage.FileChooser;
+import com.mycompany.agrimatch.db.AuthService;
+import javafx.scene.Node;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 
 public class ReportsController {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+     
+    /** Which version of the page to show: "FARMER", "BUYER" or "ALL". MainController sets it before loading;
+     *  farmer and buyer accounts always get their own version. */
+    static String view = "ALL";
 
     @FXML private Label salesCount, kgSold, revenue, fulfillment;
     @FXML private Label spoiledCount, kgLost, valueLost, avgDistance;
@@ -64,6 +72,7 @@ public class ReportsController {
 
         statusLabel.visibleProperty().bind(statusLabel.textProperty().isNotEmpty());
         statusLabel.managedProperty().bind(statusLabel.visibleProperty());
+        applyView();
         loadData();
     }
 
@@ -155,5 +164,40 @@ public class ReportsController {
         statusLabel.getStyleClass().setAll("label", "status-label");
         if (!message.isEmpty()) statusLabel.getStyleClass().add(error ? "status-error" : "status-success");
         statusLabel.setText(message);
+    }
+    
+        /** Buyers see purchases only: no spoilage boxes, no losses table, "Buyer" column hidden. */
+    private void applyView() {
+        AuthService.User u = AuthService.current();
+        String v = view;
+        if (u != null && u.isFarmer()) v = "FARMER";
+        else if (u != null && u.isBuyer()) v = "BUYER";
+        if (!v.equals("BUYER")) return;              // the farmer and general versions keep the full page
+
+        caption(salesCount, "Purchases");
+        caption(kgSold, "Kg bought");
+        caption(revenue, "Total spent");
+        hide(spoiledCount.getParent());              // the three spoilage boxes (average distance stays)
+        hide(kgLost.getParent());
+        hide(valueLost.getParent());
+        hide(lossTable.getParent());                 // the whole "Losses" card
+        saleBuyerCol.setVisible(false);
+
+        // page title, subtitle and sales card title (found through their parents, so the FXML stays untouched)
+        VBox root = (VBox) salesCount.getParent().getParent().getParent();
+        VBox titles = (VBox) ((HBox) root.getChildren().get(0)).getChildren().get(0);
+        ((Label) titles.getChildren().get(0)).setText("My purchases");
+        ((Label) titles.getChildren().get(1)).setText("What was bought and how well requests were served");
+        HBox salesHeader = (HBox) ((VBox) salesTable.getParent()).getChildren().get(0);
+        ((Label) salesHeader.getChildren().get(0)).setText("Purchases");
+    }
+
+    private static void caption(Label value, String text) {
+        ((Label) ((VBox) value.getParent()).getChildren().get(0)).setText(text);
+    }
+
+    private static void hide(Node n) {
+        n.setVisible(false);
+        n.setManaged(false);
     }
 }

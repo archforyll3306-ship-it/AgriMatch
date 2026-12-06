@@ -48,6 +48,13 @@
 .nav-button:focused { -fx-background-color: -agri-800; }
 .nav-button.nav-active { -fx-background-color: -agri-600; -fx-text-fill: white; -fx-font-weight: bold; }
 .nav-button:disabled { -fx-opacity: 0.4; -fx-cursor: default; }
+.nav-sub { -fx-font-size: 13px; -fx-padding: 8 14 8 30; }
+.sidebar-scroll { -fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0; }
+.sidebar-scroll > .viewport { -fx-background-color: transparent; }
+.sidebar-scroll .scroll-bar:vertical { -fx-background-color: transparent; -fx-pref-width: 8; }
+.sidebar-scroll .scroll-bar .thumb { -fx-background-color: #3f6b52; -fx-background-radius: 4; }
+.sidebar-scroll .scroll-bar .increment-button,
+.sidebar-scroll .scroll-bar .decrement-button { -fx-padding: 0; -fx-pref-height: 0; }
 
 /* ---------- Content shell ---------- */
 .content-area, .page { -fx-background-color: -bg; }

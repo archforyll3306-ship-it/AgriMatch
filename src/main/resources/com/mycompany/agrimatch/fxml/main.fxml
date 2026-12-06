@@ -4,8 +4,8 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
@@ -25,17 +25,40 @@
                   <Label styleClass="brand-subtitle" text="Surplus &amp; buyer matching" />
                </children>
             </VBox>
-            <Label styleClass="nav-section" text="MENU" />
-            <Button fx:id="navDashboard" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showDashboard" styleClass="nav-button" text="Dashboard" />
-            <Button fx:id="navFarmers" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showFarmers" styleClass="nav-button" text="Farmers" />
-            <Button fx:id="navBuyers" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showBuyers" styleClass="nav-button" text="Buyers" />
-            <Button fx:id="navBatches" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showBatches" styleClass="nav-button" text="Batches" />
-            <Button fx:id="navRequests" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showRequests" styleClass="nav-button" text="Requests" />
-            <Button fx:id="navMatches" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showMatches" styleClass="nav-button" text="Matches" />
-            <Button fx:id="navReservations" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showReservations" styleClass="nav-button" text="Reservations" />
-            <Button fx:id="navReports" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showReports" styleClass="nav-button" text="Reports" />
-            <Button fx:id="navSettings" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showSettings" styleClass="nav-button" text="Settings" />
-            <Region VBox.vgrow="ALWAYS" />
+
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="sidebar-scroll" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
+               <content>
+                  <VBox spacing="6.0">
+                     <children>
+                        <Label styleClass="nav-section" text="MENU" />
+                        <Button fx:id="navDashboard" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showDashboard" styleClass="nav-button" text="Dashboard" />
+
+                        <Button fx:id="farmerHeader" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#toggleFarmerGroup" styleClass="nav-button" text="Farmer" />
+                        <VBox fx:id="farmerGroup" managed="false" spacing="2.0" visible="false">
+                           <children>
+                              <Button fx:id="navFarmers" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showFarmers" styleClass="nav-button, nav-sub" text="Farmers" />
+                              <Button fx:id="navBatches" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showBatches" styleClass="nav-button, nav-sub" text="Batches" />
+                              <Button fx:id="navFarmerRes" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showFarmerRes" styleClass="nav-button, nav-sub" text="Reservations" />
+                           </children>
+                        </VBox>
+
+                        <Button fx:id="buyerHeader" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#toggleBuyerGroup" styleClass="nav-button" text="Buyer" />
+                        <VBox fx:id="buyerGroup" managed="false" spacing="2.0" visible="false">
+                           <children>
+                              <Button fx:id="navBuyers" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showBuyers" styleClass="nav-button, nav-sub" text="Buyers" />
+                              <Button fx:id="navRequests" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showRequests" styleClass="nav-button, nav-sub" text="Requests" />
+                              <Button fx:id="navMatches" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showMatches" styleClass="nav-button, nav-sub" text="Matches" />
+                              <Button fx:id="navBuyerRes" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showBuyerRes" styleClass="nav-button, nav-sub" text="Reservations" />
+                           </children>
+                        </VBox>
+
+                        <Button fx:id="navReports" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showReports" styleClass="nav-button" text="Reports" />
+                        <Button fx:id="navSettings" alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#showSettings" styleClass="nav-button" text="Settings" />
+                     </children>
+                  </VBox>
+               </content>
+            </ScrollPane>
+
             <Label fx:id="userLabel" styleClass="sidebar-footer" text="" wrapText="true" />
             <Button alignment="CENTER_LEFT" maxWidth="Infinity" mnemonicParsing="false" onAction="#onLogout" styleClass="nav-button" text="Log out" />
             <Label styleClass="sidebar-footer" text="v1.0-SNAPSHOT" />
