@@ -1,5 +1,6 @@
 package com.mycompany.agrimatch.controller;
 
+import com.mycompany.agrimatch.matching.ShelfLifeQueue;
 import com.mycompany.agrimatch.db.Repository;
 import com.mycompany.agrimatch.model.AvailableBatch;
 import com.mycompany.agrimatch.model.Farmer;
@@ -138,7 +139,7 @@ public class DashboardController {
             farmerNames.clear();
             for (Farmer f : farmers) farmerNames.put(f.id(), f.name());
 
-            List<AvailableBatch> batches = Repository.availableBatches();   // already sorted by days_left
+            List<AvailableBatch> batches = Repository.availableBatches();   
 
             farmersCount.setText(String.valueOf(farmers.size()));
             buyersCount.setText(String.valueOf(Repository.buyers().size()));
@@ -146,7 +147,7 @@ public class DashboardController {
             requestsCount.setText(String.valueOf(Repository.openRequests().size()));
 
             expiringTable.setItems(FXCollections.observableArrayList(
-                    batches.subList(0, Math.min(10, batches.size()))));
+            ShelfLifeQueue.mostUrgent(batches, 10)));
 
             loadChart();
             statusLabel.getStyleClass().setAll("label", "status-label", "status-success");

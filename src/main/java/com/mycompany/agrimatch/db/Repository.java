@@ -37,7 +37,7 @@ public final class Repository {
         List<AvailableBatch> out = new ArrayList<>();
         try (Connection c = DBConnection.get();
              ResultSet rs = c.createStatement().executeQuery(
-                     "SELECT * FROM v_available_batches WHERE remaining_quantity > 0 AND days_left >= 0 ORDER BY days_left")) {
+                     "SELECT * FROM v_available_batches WHERE remaining_quantity > 0 AND days_left >= 0")) {
             while (rs.next()) out.add(new AvailableBatch(rs.getInt("batch_id"), rs.getInt("farmer_id"),
                     rs.getInt("crop_id"), rs.getString("crop_name"), rs.getDouble("price_per_kg"),
                     rs.getDate("harvest_date").toLocalDate(), rs.getDate("expiry_date").toLocalDate(),
