@@ -139,7 +139,7 @@ public class DashboardController {
             farmerNames.clear();
             for (Farmer f : farmers) farmerNames.put(f.id(), f.name());
 
-            List<AvailableBatch> batches = Repository.availableBatches();   
+            List<AvailableBatch> batches = Repository.pricedBatches();   
 
             farmersCount.setText(String.valueOf(farmers.size()));
             buyersCount.setText(String.valueOf(Repository.buyers().size()));

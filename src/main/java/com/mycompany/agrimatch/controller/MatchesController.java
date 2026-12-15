@@ -149,7 +149,7 @@ public class MatchesController {
 
             Buyer buyer = buyers.get(req.buyerId());
             List<MatchResult> results = Matcher.rank(currentRequest, buyer,
-                    Repository.availableBatches(), farmers);
+                    Repository.pricedBatches(), farmers);
             matchTable.setItems(FXCollections.observableArrayList(results));
 
             String limit = req.maxPricePerKg() == null

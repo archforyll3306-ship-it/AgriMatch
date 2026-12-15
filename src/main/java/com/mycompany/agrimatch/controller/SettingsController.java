@@ -1,5 +1,11 @@
 package com.mycompany.agrimatch.controller;
 
+import com.mycompany.agrimatch.db.ClearanceService;
+import com.mycompany.agrimatch.model.ClearanceRuleRow;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.scene.control.Button;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import com.mycompany.agrimatch.AgriMatch;
 import com.mycompany.agrimatch.db.AccountService;
 import com.mycompany.agrimatch.db.AuthService;
@@ -45,10 +51,18 @@ public class SettingsController {
     @FXML private ToggleButton showConfirm;
     @FXML private Label passwordStatus;
     @FXML private Label deleteStatus;
+    @FXML private VBox clearanceCard;          // staff only
+    @FXML private TextField ruleDaysField;
+    @FXML private TextField ruleDiscountField;
+    @FXML private Button deleteRuleButton;
+    @FXML private TableView<ClearanceRuleRow> ruleTable;
+    @FXML private TableColumn<ClearanceRuleRow, String> ruleDaysCol;
+    @FXML private TableColumn<ClearanceRuleRow, String> ruleDiscountCol;
+    @FXML private Label ruleStatus;
 
     @FXML
     public void initialize() {
-        for (Label l : new Label[] { detailsStatus, passwordStatus, deleteStatus, contactError }) {
+        for (Label l : new Label[] { detailsStatus, passwordStatus, deleteStatus, contactError, ruleStatus}) {
             l.visibleProperty().bind(l.textProperty().isNotEmpty());
             l.managedProperty().bind(l.visibleProperty());
         }
@@ -72,6 +86,15 @@ public class SettingsController {
         deleteCard.setVisible(!staff);              // staff accounts are not deleted from the app
         deleteCard.setManaged(!staff);
 
+                clearanceCard.setVisible(staff);            // only the coordinator edits pricing rules
+        clearanceCard.setManaged(staff);
+        ruleDaysCol.setCellValueFactory(cd ->
+                new SimpleStringProperty(String.valueOf(cd.getValue().maxDaysLeft())));
+        ruleDiscountCol.setCellValueFactory(cd ->
+                new SimpleStringProperty(String.format("%.2f%%", cd.getValue().discountPct())));
+        deleteRuleButton.disableProperty().bind(
+                ruleTable.getSelectionModel().selectedItemProperty().isNull());
+        if (staff) loadRules(); 
         try {
             if (!staff) barangayBox.setItems(FXCollections.observableArrayList(Repository.barangays()));
             showProfile(AccountService.load());
@@ -167,6 +190,56 @@ public class SettingsController {
         }
     }
 
+        // ---------------------------------------------------------------- clearance rules
+
+    private void loadRules() {
+        try {
+            ruleTable.setItems(FXCollections.observableArrayList(ClearanceService.list()));
+        } catch (SQLException e) {
+            showMessage(ruleStatus, "Database error: " + e.getMessage(), false);
+        }
+    }
+
+    @FXML
+    private void onAddRule() {
+        ruleStatus.setText("");
+        int days;
+        double pct;
+        try {
+            days = Integer.parseInt(ruleDaysField.getText().trim());
+            pct = Double.parseDouble(ruleDiscountField.getText().trim());
+        } catch (NumberFormatException e) {
+            showMessage(ruleStatus, "Enter whole days and a number for the discount.", false);
+            return;
+        }
+        try {
+            ClearanceService.add(days, pct);
+            ruleDaysField.clear();
+            ruleDiscountField.clear();
+            loadRules();
+            showMessage(ruleStatus, "Rule added.", true);
+        } catch (IllegalStateException e) {
+            showMessage(ruleStatus, e.getMessage(), false);
+        } catch (SQLException e) {
+            showMessage(ruleStatus, "Database error: " + e.getMessage(), false);
+        }
+    }
+
+    @FXML
+    private void onDeleteRule() {
+        ClearanceRuleRow r = ruleTable.getSelectionModel().getSelectedItem();
+        if (r == null) return;
+        ruleStatus.setText("");
+        try {
+            ClearanceService.delete(r.id());
+            loadRules();
+            showMessage(ruleStatus, "Rule deleted.", true);
+        } catch (IllegalStateException e) {
+            showMessage(ruleStatus, e.getMessage(), false);
+        } catch (SQLException e) {
+            showMessage(ruleStatus, "Database error: " + e.getMessage(), false);
+        }
+    }
     // ---------------------------------------------------------------- helpers
 
     private void setContactError(String message) {

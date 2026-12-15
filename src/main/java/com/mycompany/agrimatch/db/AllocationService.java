@@ -26,7 +26,7 @@ public final class AllocationService {
         for (BuyerRequest r : requests)
             needed.put(r.id(), Math.max(0, r.quantity() - Repository.reservedForRequest(r.id())));
 
-        return Allocator.allocate(requests, buyers, Repository.availableBatches(), farmers, needed);
+        return Allocator.allocate(requests, buyers, Repository.pricedBatches(), farmers, needed);
     }
 
     /**

@@ -10,7 +10,7 @@ public class MatchRunner {
     public static void main(String[] args) throws Exception {
         // 1. load data from MariaDB
         List<BuyerRequest> requests = Repository.openRequests();
-        List<AvailableBatch> batches = Repository.availableBatches();
+        List<AvailableBatch> batches = Repository.pricedBatches();
 
         Map<Integer, Farmer> farmers = new HashMap<>();
         for (Farmer f : Repository.farmers()) farmers.put(f.id(), f);
