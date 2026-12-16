@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 13, 2026 at 02:13 PM
+-- Generation Time: Dec 15, 2026 at 11:37 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -70,7 +70,6 @@ INSERT INTO `buyers` (`buyer_id`, `full_name`, `contact_number`, `address`, `lat
 (1, 'Sample Buyer One', '09170000001', 'Matina, Davao City', 7.0600000, 125.5700000, '2026-11-16 06:11:15'),
 (2, 'Sample Buyer Two', '09170000002', 'Buhangin, Davao City', 7.1000000, 125.5700000, '2026-11-16 06:11:32'),
 (3, 'Sample Buyer Three', '09170000003', 'Bangkal, Davao City', 7.0500000, 125.5500000, '2026-11-16 06:11:52'),
-(5, 'Test Buyer', '09181234567', 'Matina, Davao City', 7.0600000, 125.5700000, '2026-11-30 06:55:08'),
 (7, 'Buyer2', '0000000008', 'Toril, Davao City', 7.0150000, 125.4950000, '2026-11-30 08:47:03');
 
 -- --------------------------------------------------------
@@ -88,21 +87,44 @@ CREATE TABLE `buyer_requests` (
   `status` enum('OPEN','PARTIALLY_FULFILLED','FULFILLED','CANCELLED') NOT NULL DEFAULT 'OPEN',
   `source` enum('APP','SMS','CALL','COORDINATOR') NOT NULL DEFAULT 'APP',
   `request_date` timestamp NOT NULL DEFAULT current_timestamp()
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `buyer_requests`
 --
 
 INSERT INTO `buyer_requests` (`request_id`, `buyer_id`, `crop_id`, `requested_quantity`, `max_price_per_kg`, `status`, `source`, `request_date`) VALUES
-(1, 1, 1, 50.00, 50.00, 'OPEN', 'APP', '2026-11-16 06:17:09'),
+(1, 1, 1, 50.00, 50.00, 'FULFILLED', 'APP', '2026-11-16 06:17:09'),
 (2, 2, 4, 40.00, 40.00, 'FULFILLED', 'APP', '2026-11-16 06:17:37'),
 (3, 3, 6, 60.00, 45.00, 'FULFILLED', 'APP', '2026-11-16 06:18:14'),
 (4, 1, 1, 30.00, 50.00, 'CANCELLED', 'APP', '2026-11-30 06:53:27'),
-(5, 7, 9, 40.00, 40.00, 'OPEN', 'APP', '2026-11-30 08:47:34'),
-(6, 1, 4, 30.00, 40.00, 'OPEN', 'APP', '2026-12-06 04:47:30'),
-(7, 2, 1, 80.00, 48.00, 'OPEN', 'COORDINATOR', '2026-12-06 11:44:53'),
-(8, 3, 6, 30.00, 45.00, 'FULFILLED', 'COORDINATOR', '2026-12-06 11:44:53');
+(5, 7, 9, 40.00, 40.00, 'FULFILLED', 'APP', '2026-11-30 08:47:34'),
+(6, 1, 4, 30.00, 40.00, 'FULFILLED', 'APP', '2026-12-06 04:47:30'),
+(7, 2, 1, 80.00, 48.00, 'FULFILLED', 'COORDINATOR', '2026-12-06 11:44:53'),
+(8, 3, 6, 30.00, 45.00, 'FULFILLED', 'COORDINATOR', '2026-12-06 11:44:53'),
+(9, 3, 6, 100.00, 45.00, 'FULFILLED', 'COORDINATOR', '2026-12-14 08:08:54'),
+(10, 2, 8, 20.00, 100.00, 'FULFILLED', 'COORDINATOR', '2026-12-14 08:08:54');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `clearance_rules`
+--
+
+CREATE TABLE `clearance_rules` (
+  `rule_id` int(11) NOT NULL,
+  `max_days_left` int(11) NOT NULL,
+  `discount_pct` decimal(5,2) NOT NULL
+) ;
+
+--
+-- Dumping data for table `clearance_rules`
+--
+
+INSERT INTO `clearance_rules` (`rule_id`, `max_days_left`, `discount_pct`) VALUES
+(1, 3, 15.00),
+(2, 1, 30.00),
+(3, 2, 20.00);
 
 -- --------------------------------------------------------
 
@@ -145,7 +167,7 @@ CREATE TABLE `crop_batches` (
   `source` enum('APP','SMS','CALL','COORDINATOR') NOT NULL DEFAULT 'APP',
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `crop_batches`
@@ -162,13 +184,23 @@ INSERT INTO `crop_batches` (`batch_id`, `farmer_id`, `crop_id`, `quantity`, `pri
 (9, 3, 1, 60.00, 42.00, '2026-11-26', 'SPOILED', 'COORDINATOR', '2026-12-06 06:40:17', '2026-11-29 14:36:13'),
 (10, 2, 4, 80.00, 35.00, '2026-11-27', 'SPOILED', 'COORDINATOR', '2026-12-13 12:04:01', '2026-11-29 14:36:13'),
 (11, 1, 4, 50.00, 38.00, '2026-11-19', 'SPOILED', 'COORDINATOR', '2026-12-06 06:40:17', '2026-11-29 14:36:13'),
-(12, 1, 4, 50.00, 30.00, '2026-11-30', 'LISTED', 'APP', '2026-11-30 06:48:34', '2026-11-30 06:48:34'),
+(12, 1, 4, 50.00, 30.00, '2026-11-30', 'SPOILED', 'APP', '2026-12-15 10:12:52', '2026-11-30 06:48:34'),
 (13, 1, 1, 80.00, 45.00, '2026-11-28', 'SPOILED', 'APP', '2026-12-06 06:40:17', '2026-11-30 06:53:27'),
 (14, 8, 9, 50.00, 40.00, '2026-11-30', 'SPOILED', 'APP', '2026-12-13 12:04:01', '2026-11-30 08:45:52'),
-(15, 8, 6, 40.00, 40.00, '2026-12-02', 'LISTED', 'APP', '2026-12-02 06:06:00', '2026-12-02 06:06:00'),
+(15, 8, 6, 40.00, 40.00, '2026-12-02', 'RESERVED', 'APP', '2026-12-15 10:30:12', '2026-12-02 06:06:00'),
 (16, 1, 1, 100.00, 45.00, '2026-12-03', 'SPOILED', 'COORDINATOR', '2026-12-13 12:04:01', '2026-12-06 11:44:53'),
 (17, 2, 1, 90.00, 48.00, '2026-12-05', 'SPOILED', 'COORDINATOR', '2026-12-13 12:04:01', '2026-12-06 11:44:53'),
-(18, 3, 1, 60.00, 42.00, '2026-12-01', 'SPOILED', 'COORDINATOR', '2026-12-13 12:04:01', '2026-12-06 11:44:53');
+(18, 3, 1, 60.00, 42.00, '2026-12-01', 'SPOILED', 'COORDINATOR', '2026-12-13 12:04:01', '2026-12-06 11:44:53'),
+(19, 1, 1, 100.00, 45.00, '2026-12-09', 'RESERVED', 'COORDINATOR', '2026-12-15 10:30:12', '2026-12-14 08:08:54'),
+(20, 2, 1, 90.00, 48.00, '2026-12-12', 'LISTED', 'COORDINATOR', '2026-12-14 08:08:54', '2026-12-14 08:08:54'),
+(21, 3, 1, 60.00, 42.00, '2026-12-11', 'LISTED', 'COORDINATOR', '2026-12-14 08:08:54', '2026-12-14 08:08:54'),
+(22, 2, 4, 80.00, 35.00, '2026-12-04', 'LISTED', 'COORDINATOR', '2026-12-14 08:08:54', '2026-12-14 08:08:54'),
+(23, 1, 4, 50.00, 30.00, '2026-12-11', 'LISTED', 'COORDINATOR', '2026-12-14 08:08:54', '2026-12-14 08:08:54'),
+(24, 3, 6, 120.00, 40.00, '2026-12-09', 'LISTED', 'COORDINATOR', '2026-12-14 08:08:54', '2026-12-14 08:08:54'),
+(25, 8, 6, 60.00, 38.00, '2026-12-13', 'LISTED', 'APP', '2026-12-14 08:08:54', '2026-12-14 08:08:54'),
+(26, 8, 9, 50.00, 40.00, '2026-12-10', 'LISTED', 'APP', '2026-12-14 08:08:54', '2026-12-14 08:08:54'),
+(27, 2, 7, 40.00, 55.00, '2026-12-12', 'LISTED', 'COORDINATOR', '2026-12-14 08:08:54', '2026-12-14 08:08:54'),
+(28, 3, 8, 30.00, 90.00, '2026-12-11', 'LISTED', 'COORDINATOR', '2026-12-14 08:08:54', '2026-12-14 08:08:54');
 
 -- --------------------------------------------------------
 
@@ -194,8 +226,6 @@ INSERT INTO `farmers` (`farmer_id`, `full_name`, `contact_number`, `address`, `l
 (1, 'Sample Farmer One', '0000000000', 'Calinan, Davao City', 7.1900000, 125.4550000, '2026-11-16 06:04:57'),
 (2, 'Sample Farmer Two', '0000000001', 'Tugbok, Davao City', 7.1100000, 125.5000000, '2026-11-16 06:09:27'),
 (3, 'Sample Farmer Three', '0000000002', 'Toril, Davao City', 7.0150000, 125.4950000, '2026-11-16 06:09:47'),
-(6, 'Sample Farmer Four', '09321423234', 'Bangkal, Davao City', 7.0500000, 125.5500000, '2026-11-30 06:49:06'),
-(7, 'Test Farmer', '09171234567', 'Calinan, Davao City', 7.1900000, 125.4550000, '2026-11-30 06:55:08'),
 (8, 'Emman Manangyad', '09916202603', 'Matina, Davao City', 7.0600000, 125.5700000, '2026-11-30 08:43:25');
 
 -- --------------------------------------------------------
@@ -214,7 +244,7 @@ CREATE TABLE `reservations` (
   `match_score` decimal(5,4) DEFAULT NULL,
   `status` enum('PENDING','CONFIRMED','COMPLETED','CANCELLED') NOT NULL DEFAULT 'PENDING',
   `reserved_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `reservations`
@@ -231,7 +261,15 @@ INSERT INTO `reservations` (`reservation_id`, `request_id`, `batch_id`, `reserve
 (8, 7, 18, 10.00, 42.00, 12.56, 0.6068, 'CANCELLED', '2026-12-06 11:52:01'),
 (9, 2, 10, 40.00, 35.00, 7.80, 0.5996, 'COMPLETED', '2026-12-06 11:52:01'),
 (10, 7, 16, 70.00, 45.00, 16.16, 0.4298, 'CANCELLED', '2026-12-06 11:52:01'),
-(11, 8, 15, 30.00, 40.00, 2.47, 0.4026, 'PENDING', '2026-12-06 11:52:01');
+(11, 8, 15, 30.00, 40.00, 2.47, 0.4026, 'PENDING', '2026-12-06 11:52:01'),
+(12, 7, 19, 80.00, 31.50, 16.16, 0.7004, 'PENDING', '2026-12-15 10:30:12'),
+(13, 1, 19, 20.00, 31.50, 19.23, 0.6872, 'PENDING', '2026-12-15 10:30:12'),
+(14, 6, 22, 30.00, 29.75, 9.52, 0.6870, 'PENDING', '2026-12-15 10:30:12'),
+(15, 5, 26, 40.00, 32.00, 9.67, 0.6391, 'PENDING', '2026-12-15 10:30:12'),
+(16, 9, 15, 10.00, 40.00, 2.47, 0.6169, 'PENDING', '2026-12-15 10:30:12'),
+(17, 1, 21, 30.00, 35.70, 9.67, 0.5849, 'PENDING', '2026-12-15 10:30:12'),
+(18, 10, 28, 20.00, 90.00, 12.56, 0.4446, 'PENDING', '2026-12-15 10:30:12'),
+(19, 9, 24, 90.00, 40.00, 7.21, 0.4218, 'PENDING', '2026-12-15 10:30:12');
 
 -- --------------------------------------------------------
 
@@ -246,7 +284,7 @@ CREATE TABLE `transactions` (
   `final_price_per_kg` decimal(10,2) NOT NULL,
   `total_amount` decimal(10,2) NOT NULL,
   `transaction_date` timestamp NOT NULL DEFAULT current_timestamp()
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `transactions`
@@ -277,7 +315,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`user_id`, `username`, `password_hash`, `role`, `farmer_id`, `buyer_id`, `created_at`) VALUES
-(1, 'admin_gwapo', 'pbkdf2$600000$iCeAYz+z+af3rq0t2CZ6pw==$zafsKcU3AxKreXQImlnPy0cPooT7T9kXDqjY4UUIJI0=', 'ADMIN', NULL, NULL, '2026-11-17 06:08:27'),
+(1, 'admin', 'pbkdf2$600000$iCeAYz+z+af3rq0t2CZ6pw==$zafsKcU3AxKreXQImlnPy0cPooT7T9kXDqjY4UUIJI0=', 'ADMIN', NULL, NULL, '2026-11-17 06:08:27'),
 (2, 'farmer1', 'pbkdf2$600000$MmuL7W4qOOfqaHA0/I5YGQ==$PlCPrl5sUcYEydAIwKwi93FC+Kr9DqHrseCpT/MIPDw=', 'FARMER', 1, NULL, '2026-11-29 14:07:15'),
 (3, 'buyer1', 'pbkdf2$600000$142nLB5Y6VYA2dE9Vaud9Q==$d7SipiQpoLhsOsOPHZGUbeBzJavZFJwJ7SvrpIAxoIQ=', 'BUYER', NULL, 1, '2026-11-29 14:07:15'),
 (4, 'Emman', 'pbkdf2$600000$IxDpIfGuOkCvH2F4NnAiyA==$J0a0DbHf+7yMY97aXjDO/hpJQR+Kljy+q9zUhAAjOuM=', 'FARMER', 8, NULL, '2026-11-30 08:43:25'),
@@ -335,6 +373,12 @@ ALTER TABLE `buyer_requests`
   ADD KEY `buyer_id` (`buyer_id`),
   ADD KEY `crop_id` (`crop_id`),
   ADD KEY `idx_req_status` (`status`);
+
+--
+-- Indexes for table `clearance_rules`
+--
+ALTER TABLE `clearance_rules`
+  ADD PRIMARY KEY (`rule_id`);
 
 --
 -- Indexes for table `crops`
@@ -404,7 +448,13 @@ ALTER TABLE `buyers`
 -- AUTO_INCREMENT for table `buyer_requests`
 --
 ALTER TABLE `buyer_requests`
-  MODIFY `request_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `request_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+
+--
+-- AUTO_INCREMENT for table `clearance_rules`
+--
+ALTER TABLE `clearance_rules`
+  MODIFY `rule_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `crops`
@@ -416,7 +466,7 @@ ALTER TABLE `crops`
 -- AUTO_INCREMENT for table `crop_batches`
 --
 ALTER TABLE `crop_batches`
-  MODIFY `batch_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `batch_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
 
 --
 -- AUTO_INCREMENT for table `farmers`
@@ -428,13 +478,13 @@ ALTER TABLE `farmers`
 -- AUTO_INCREMENT for table `reservations`
 --
 ALTER TABLE `reservations`
-  MODIFY `reservation_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `reservation_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
 -- AUTO_INCREMENT for table `transactions`
 --
 ALTER TABLE `transactions`
-  MODIFY `transaction_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `transaction_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `users`
