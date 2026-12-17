@@ -11,6 +11,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import com.mycompany.agrimatch.db.AuthService;
 import javafx.collections.ObservableList;
+import javafx.scene.layout.GridPane;
 
 public class ReservationsController {
 
@@ -93,18 +94,34 @@ public class ReservationsController {
     private void onComplete() {
         ReservationRow r = dataTable.getSelectionModel().getSelectedItem();
         if (r == null) return;
-        TextInputDialog d = new TextInputDialog(String.format("%.2f", r.price()));
-        d.setHeaderText("Complete sale of " + String.format("%.0f", r.qty()) + " kg " + r.crop());
-        d.setContentText("Final price per kg:");
-        d.showAndWait().ifPresent(text -> {
-            double price;
-            try { price = Double.parseDouble(text.trim()); }
-            catch (NumberFormatException e) { setStatus("Price must be a number.", true); return; }
-            run(() -> {
-                int tx = SaleService.complete(r.id(), price);
-                setStatus(String.format("Sale recorded (transaction #%d, P%.2f total).", tx, price * r.qty()), false);
-            }, null);
-        });
+
+        TextField kgField = new TextField(String.format("%.2f", r.qty()));
+        TextField priceField = new TextField(String.format("%.2f", r.price()));
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.addRow(0, new Label("Kg actually sold (max " + String.format("%.2f", r.qty()) + "):"), kgField);
+        grid.addRow(1, new Label("Final price per kg:"), priceField);
+
+        Dialog<ButtonType> d = new Dialog<>();
+        d.setTitle("Complete sale");
+        d.setHeaderText("Complete sale of " + r.crop() + " (reserved " + String.format("%.2f", r.qty()) + " kg)");
+        d.getDialogPane().setContent(grid);
+        d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        if (d.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+
+        final double kg, price;
+        try {
+            kg = Double.parseDouble(kgField.getText().trim());
+            price = Double.parseDouble(priceField.getText().trim());
+        } catch (NumberFormatException e) {
+            setStatus("Kilograms and price must be numbers.", true);
+            return;
+        }
+        run(() -> {
+            int tx = SaleService.complete(r.id(), price, kg);
+            setStatus(String.format("Sale recorded (transaction #%d, P%.2f for %.2f kg).", tx, price * kg, kg), false);
+        }, null);
     }
 
     @FXML
